@@ -480,9 +480,33 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set, update, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const BATTERY_PAIR_PRICE = 80;
+
+    // User's exact Firebase project configuration for Ploypix.digital
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAsQFrIcrupEwU7xysmqQ_YmiyFX7-Y8jQ",
+      authDomain: "ploypix-1c7cd.firebaseapp.com",
+      projectId: "ploypix-1c7cd",
+      storageBucket: "ploypix-1c7cd.firebasestorage.app",
+      messagingSenderId: "640697064601",
+      appId: "1:640697064601:web:b6cc2211ca621e6b97ec08",
+      measurementId: "G-55HZ4J36ND"
+    };
+
+    const APP_ID = typeof window.__app_id !== "undefined" && window.__app_id
+      ? window.__app_id
+      : "ploypix-digital";
 
     // Exact camera models, packages, and prices from the uploaded cards
     const CAMERAS = {
@@ -723,9 +747,13 @@
       selectedPackageKey: "3h",
       extraBatteries: 0,
       customPhotos: {},
-      bookings: { ...SEED_BOOKINGS },
+      bookings: {},
       isRealtimeConnected: false,
-      dbRef: null
+      fallbackNotice: "",
+      db: null,
+      authUser: null,
+      bookingsCollectionRef: null,
+      unsubscribeBookings: null
     };
 
     function getCameraVisualHtml(cameraId, sizeClass = "w-52 sm:w-56 h-auto") {
@@ -744,95 +772,122 @@
       document.getElementById("selectedCameraThumb").innerHTML = getCameraVisualHtml(cam.id, "w-14 h-10");
     }
 
-    // Attempt Firebase Realtime Database connection when __firebase_config is provided
-    function initRealtimeDatabase() {
+    function renderFallbackNoticeBanner() {
+      let noticeEl = document.getElementById("firestoreFallbackNotice");
+      const mainEl = document.querySelector("main");
+      if (!mainEl) return;
+
+      if (!noticeEl) {
+        noticeEl = document.createElement("div");
+        noticeEl.id = "firestoreFallbackNotice";
+        noticeEl.className = "hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border shadow-sm";
+        mainEl.prepend(noticeEl);
+      }
+
+      if (state.fallbackNotice) {
+        noticeEl.className = "rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-300 shadow-sm flex flex-wrap items-center justify-between gap-2";
+        noticeEl.innerHTML = `
+          <span>⚠️ ${escapeHtml(state.fallbackNotice)}</span>
+          <button
+            type="button"
+            onclick="retryFirestoreConnection()"
+            class="px-3 py-1 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold cursor-pointer transition"
+          >
+            ลองเชื่อมต่อใหม่
+          </button>
+        `;
+      } else {
+        noticeEl.className = "hidden";
+        noticeEl.innerHTML = "";
+      }
+    }
+
+    // Connect directly to Firebase Cloud Firestore as primary real-time source of truth
+    async function initRealtimeDatabase() {
+      if (typeof state.unsubscribeBookings === "function") {
+        state.unsubscribeBookings();
+        state.unsubscribeBookings = null;
+      }
+
+      updateSyncBadge("กำลังเชื่อมต่อ Cloud Firestore...", "connecting");
+
       try {
-        if (typeof window.__firebase_config !== "undefined" && window.__firebase_config) {
-          const parsedConfig = typeof window.__firebase_config === "string"
-            ? JSON.parse(window.__firebase_config)
-            : window.__firebase_config;
+        const app = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(app);
 
-          if (parsedConfig && parsedConfig.databaseURL) {
-            const app = initializeApp(parsedConfig);
-            const db = getDatabase(app);
-            const appId = typeof window.__app_id !== "undefined" ? window.__app_id : "pastel-digicam-rental";
-            const bookingsRef = ref(db, `artifacts/${appId}/public/data/cameraBookings`);
-            state.dbRef = bookingsRef;
-
-            const connectedRef = ref(db, ".info/connected");
-            onValue(connectedRef, (snap) => {
-              state.isRealtimeConnected = Boolean(snap.val());
-              updateSyncBadge();
-            });
-
-            onValue(bookingsRef, (snapshot) => {
-              const data = snapshot.val();
-              if (data && typeof data === "object") {
-                state.bookings = data;
-              } else {
-                state.bookings = {};
-              }
-              renderBookings();
-            }, (err) => {
-              console.error("Realtime listener error:", err);
-              state.isRealtimeConnected = false;
-              updateSyncBadge("โหมดซิงก์ภายในเบราว์เซอร์ (Offline/Demo)");
-            });
-            return;
+        if (typeof window.__initial_auth_token !== "undefined" && window.__initial_auth_token) {
+          await signInWithCustomToken(auth, window.__initial_auth_token);
+        } else {
+          try {
+            await signInAnonymously(auth);
+          } catch (authErr) {
+            // Anonymous auth may be disabled in Firebase Console; public Firestore rules may still allow access
+            console.warn("Anonymous sign-in notice:", authErr?.code || authErr);
           }
         }
-      } catch (error) {
-        console.warn("Firebase Realtime Database config not detected, running local live state:", error);
-      }
 
-      // BroadcastChannel enables instant real-time cross-tab sync even without external Firebase config
-      if ("BroadcastChannel" in window) {
-        const channel = new BroadcastChannel("ploypix_digital_realtime_sync");
-        channel.onmessage = (event) => {
-          if (event.data && event.data.type === "BOOKINGS_UPDATE" && event.data.bookings) {
-            state.bookings = event.data.bookings;
+        state.authUser = auth.currentUser || null;
+        const db = getFirestore(app);
+        state.db = db;
+
+        // Public shared collection path for real-time cross-device camera rental queue
+        const bookingsCol = collection(db, "artifacts", APP_ID, "public", "data", "cameraBookings");
+        state.bookingsCollectionRef = bookingsCol;
+
+        state.unsubscribeBookings = onSnapshot(
+          bookingsCol,
+          (snapshot) => {
+            const nextBookings = {};
+            snapshot.forEach((docSnap) => {
+              nextBookings[docSnap.id] = docSnap.data();
+            });
+            state.bookings = nextBookings;
+            state.isRealtimeConnected = true;
+            state.fallbackNotice = "";
+            renderFallbackNoticeBanner();
+            updateSyncBadge(`Firestore Live (${FIREBASE_CONFIG.projectId}) · ซิงก์เรียลไทม์`, "connected");
+            renderBookings();
+          },
+          (error) => {
+            console.error("Cloud Firestore onSnapshot error:", error);
+            state.isRealtimeConnected = false;
+
+            if (error && error.code === "permission-denied") {
+              state.fallbackNotice =
+                "เชื่อมต่อโปรเจกต์ ploypix-1c7cd ได้ แต่ยังติดสิทธิ์การอ่าน/เขียน Cloud Firestore (Permission Denied) กรุณาตรวจสอบ Firestore Rules ใน Firebase Console";
+            } else {
+              state.fallbackNotice =
+                "ไม่สามารถซิงก์ข้อมูลกับ Cloud Firestore ได้ในขณะนี้ (ตรวจสอบอินเทอร์เน็ตหรือการเปิดใช้งาน Cloud Firestore ในโปรเจกต์ ploypix-1c7cd)";
+            }
+
+            renderFallbackNoticeBanner();
+            updateSyncBadge("Firestore รอสิทธิ์ / ขาดการเชื่อมต่อ", "warning");
             renderBookings();
           }
-          if (event.data && event.data.type === "PHOTOS_UPDATE" && event.data.customPhotos) {
-            state.customPhotos = event.data.customPhotos;
-            renderCameraCards();
-            updateSelectedCameraPreview();
-            renderBookings();
-          }
-        };
-        state.channel = channel;
-      }
-      state.isRealtimeConnected = true;
-      updateSyncBadge("Ploypix.digital · Realtime Sync Active");
-    }
-
-    function broadcastLocalUpdate() {
-      if (state.channel) {
-        state.channel.postMessage({
-          type: "BOOKINGS_UPDATE",
-          bookings: state.bookings
-        });
+        );
+      } catch (err) {
+        console.error("Failed to initialize Firebase Cloud Firestore:", err);
+        state.isRealtimeConnected = false;
+        state.fallbackNotice =
+          "เกิดข้อผิดพลาดในการเริ่มต้น Firebase Cloud Firestore สำหรับ ploypix-1c7cd ระบบจะแจ้งเตือนจนกว่าการเชื่อมต่อฐานข้อมูลจะพร้อมใช้งาน";
+        renderFallbackNoticeBanner();
+        updateSyncBadge("เชื่อมต่อ Firestore ไม่สำเร็จ", "warning");
+        renderBookings();
       }
     }
 
-    function broadcastPhotosUpdate() {
-      if (state.channel) {
-        state.channel.postMessage({
-          type: "PHOTOS_UPDATE",
-          customPhotos: state.customPhotos
-        });
-      }
-    }
-
-    function updateSyncBadge(customText) {
+    function updateSyncBadge(customText, mode = "connected") {
       const badge = document.getElementById("syncStatusBadge");
       const textEl = document.getElementById("syncStatusText");
-      if (state.isRealtimeConnected) {
+      if (mode === "connected") {
         badge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm";
-        textEl.textContent = customText || "Realtime Sync Active · เชื่อมต่อเรียลไทม์";
+        textEl.textContent = customText || "Firestore Live · เชื่อมต่อเรียลไทม์";
+      } else if (mode === "connecting") {
+        badge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 shadow-sm";
+        textEl.textContent = customText || "กำลังเชื่อมต่อ Firestore...";
       } else {
         badge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 shadow-sm";
-        textEl.textContent = customText || "กำลังเชื่อมต่อ Realtime...";
+        textEl.textContent = customText || "ตรวจสอบสิทธิ์หรือการเชื่อมต่อ Firestore";
       }
     }
 
@@ -982,9 +1037,12 @@
 
       const listEl = document.getElementById("bookingsList");
       if (filtered.length === 0) {
+        const emptyMessage = state.fallbackNotice
+          ? "ไม่สามารถโหลดรายการคิวจาก Cloud Firestore ได้ในขณะนี้ กรุณาตรวจสอบสิทธิ์หรือลองเชื่อมต่อใหม่อีกครั้ง"
+          : "ยังไม่มีรายการเช่าใน Cloud Firestore ตามตัวกรองที่เลือก ลองกดเลือกแพ็กเกจกล้องแล้วจองคิวแรกได้เลย";
         listEl.innerHTML = `
           <div class="rounded-2xl bg-[#f4f9ff] border border-dashed border-[#b6d5f5] p-8 text-center text-sm text-[#5c72a8]">
-            ยังไม่มีรายการเช่าตามตัวกรองที่เลือก ลองกดเลือกแพ็กเกจกล้องแล้วจองคิวแรกได้เลย
+            ${escapeHtml(emptyMessage)}
           </div>
         `;
         return;
@@ -1142,8 +1200,7 @@
         renderCameraCards();
         updateSelectedCameraPreview();
         renderBookings();
-        broadcastPhotosUpdate();
-        showFeedback(`อัปเดตรูปสินค้าของ ${CAMERAS[cameraId]?.name || cameraId} เรียบร้อยแล้ว`, "success");
+        showFeedback(`อัปเดตรูปสินค้าของ ${CAMERAS[cameraId]?.name || cameraId} บนหน้าจอนี้เรียบร้อยแล้ว`, "success");
       };
       reader.readAsDataURL(file);
     }
@@ -1169,8 +1226,11 @@
       renderCameraCards();
       updateSelectedCameraPreview();
       renderBookings();
-      broadcastPhotosUpdate();
       showFeedback(`คืนค่ารูปมาตรฐานของ ${CAMERAS[state.selectedCameraId]?.name || state.selectedCameraId} แล้ว`, "success");
+    };
+
+    window.retryFirestoreConnection = () => {
+      initRealtimeDatabase();
     };
 
     window.adjustExtraBatteries = (delta) => {
@@ -1204,31 +1264,50 @@
 
     window.updateBookingStatus = async (id, nextStatus) => {
       if (!state.bookings[id]) return;
-      state.bookings[id].status = nextStatus;
-      renderBookings();
-      broadcastLocalUpdate();
 
-      if (state.dbRef) {
-        try {
-          await update(ref(state.dbRef.parent ? state.dbRef : state.dbRef, `${state.dbRef.key}/${id}`), { status: nextStatus });
-        } catch (err) {
-          console.error("Failed to update status:", err);
-        }
+      if (!state.db || !state.bookingsCollectionRef) {
+        showFeedback("ยังไม่ได้เชื่อมต่อ Cloud Firestore จึงไม่สามารถอัปเดตสถานะได้", "error");
+        return;
+      }
+
+      try {
+        const docRef = doc(state.db, "artifacts", APP_ID, "public", "data", "cameraBookings", id);
+        await updateDoc(docRef, {
+          status: nextStatus,
+          updatedAt: Date.now()
+        });
+        showFeedback(`อัปเดตสถานะเป็น "${nextStatus}" บน Cloud Firestore แล้ว`, "success");
+      } catch (err) {
+        console.error("Failed to update status in Firestore:", err);
+        state.fallbackNotice =
+          err?.code === "permission-denied"
+            ? "ไม่มีสิทธิ์แก้ไขข้อมูลใน Cloud Firestore (Permission Denied) กรุณาตรวจสอบ Firestore Rules"
+            : "อัปเดตสถานะไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ Cloud Firestore";
+        renderFallbackNoticeBanner();
+        showFeedback("อัปเดตสถานะไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือการเชื่อมต่อ Firestore", "error");
       }
     };
 
     window.deleteBooking = async (id) => {
       if (!state.bookings[id]) return;
-      delete state.bookings[id];
-      renderBookings();
-      broadcastLocalUpdate();
 
-      if (state.dbRef) {
-        try {
-          await remove(ref(state.dbRef, id));
-        } catch (err) {
-          console.error("Failed to delete booking:", err);
-        }
+      if (!state.db || !state.bookingsCollectionRef) {
+        showFeedback("ยังไม่ได้เชื่อมต่อ Cloud Firestore จึงไม่สามารถลบรายการได้", "error");
+        return;
+      }
+
+      try {
+        const docRef = doc(state.db, "artifacts", APP_ID, "public", "data", "cameraBookings", id);
+        await deleteDoc(docRef);
+        showFeedback("ลบรายการเช่าออกจาก Cloud Firestore เรียบร้อยแล้ว", "success");
+      } catch (err) {
+        console.error("Failed to delete booking from Firestore:", err);
+        state.fallbackNotice =
+          err?.code === "permission-denied"
+            ? "ไม่มีสิทธิ์ลบข้อมูลใน Cloud Firestore (Permission Denied) กรุณาตรวจสอบ Firestore Rules"
+            : "ลบรายการไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ Cloud Firestore";
+        renderFallbackNoticeBanner();
+        showFeedback("ลบรายการไม่สำเร็จ กรุณาตรวจสอบสิทธิ์หรือการเชื่อมต่อ Firestore", "error");
       }
     };
 
@@ -1275,25 +1354,26 @@
       };
 
       try {
-        if (state.dbRef) {
-          const newRef = push(state.dbRef);
-          await set(newRef, newBooking);
-        } else {
-          const localId = "bk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
-          state.bookings[localId] = newBooking;
-          renderBookings();
-          broadcastLocalUpdate();
+        if (!state.bookingsCollectionRef) {
+          throw new Error("Firestore collection reference is not ready");
         }
+
+        await addDoc(state.bookingsCollectionRef, newBooking);
 
         document.getElementById("customerName").value = "";
         document.getElementById("customerContact").value = "";
         document.getElementById("bookingNote").value = "";
         state.extraBatteries = 0;
         updatePriceSummary();
-        showFeedback(`จอง ${cam.name} แพ็กเกจ ${pkg.label} เรียบร้อยแล้ว! อัปเดตบนหน้าจอเรียลไทม์ทันที`, "success");
+        showFeedback(`จอง ${cam.name} แพ็กเกจ ${pkg.label} ลง Cloud Firestore เรียบร้อยแล้ว! ซิงก์ทุกอุปกรณ์ทันที`, "success");
       } catch (err) {
-        console.error("Booking error:", err);
-        showFeedback("เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่อีกครั้ง", "error");
+        console.error("Firestore addDoc booking error:", err);
+        state.fallbackNotice =
+          err?.code === "permission-denied"
+            ? "ไม่สามารถบันทึกลง Cloud Firestore ได้เนื่องจากติดสิทธิ์ (Permission Denied) กรุณาตรวจสอบ Firestore Rules ใน Firebase Console"
+            : "ไม่สามารถบันทึกการจองลง Cloud Firestore ได้ในขณะนี้ กรุณาตรวจสอบการเชื่อมต่อหรือลองใหม่อีกครั้ง";
+        renderFallbackNoticeBanner();
+        showFeedback("บันทึกการจองไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อหรือสิทธิ์ของ Cloud Firestore", "error");
       }
     });
 
