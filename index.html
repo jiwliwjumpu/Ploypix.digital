@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ploypix.digital · เช่ากล้องดิจิตอลเรียลไทม์ | Canon IXY 800is, KiTBEEZ KF-3, Canon PowerShot A580</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --star-bg: #cfe3f8;
+      --star-bg-deep: #b8d6f5;
+      --ink-navy: #45588a;
+      --ink-navy-dark: #2f3e66;
+      --accent-divider: #8abcf0;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Prompt', sans-serif;
+      color: var(--ink-navy-dark);
+      background-color: var(--star-bg);
+      /* Pastel sky-blue background with soft white star pattern matching the uploaded cards */
+      background-image:
+        radial-gradient(circle at 20px 20px, rgba(255, 255, 255, 0.88) 2.2px, transparent 2.6px),
+        radial-gradient(circle at 52px 52px, rgba(255, 255, 255, 0.72) 1.8px, transparent 2.2px),
+        linear-gradient(180deg, #d7e8fa 0%, #c8dff7 55%, #bed9f5 100%);
+      background-size: 72px 72px, 72px 72px, 100% 100%;
+      min-height: 100vh;
+    }
+
+    .display-font {
+      font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 30px -10px rgba(69, 88, 138, 0.16);
+    }
+
+    .camera-stage {
+      background: linear-gradient(180deg, #e7f2fd 0%, #d4e7fb 100%);
+      border: 2px dashed rgba(138, 188, 240, 0.75);
+    }
+
+    .tier-btn {
+      transition: all 0.16s ease;
+    }
+
+    .tier-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .tier-btn.selected {
+      background-color: #45588a;
+      color: #ffffff;
+      border-color: #45588a;
+      box-shadow: 0 6px 14px -4px rgba(69, 88, 138, 0.45);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .live-dot {
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#45588a] selection:text-white">
+  <!-- Decorative top star banner -->
+  <div class="w-full bg-white/75 backdrop-blur-md border-b border-white/90 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-[#cfe3f8] border-2 border-white shadow-sm flex items-center justify-center text-[#45588a]">
+          <!-- Star + Camera Emblem -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="6" width="18" height="13" rx="3" fill="#ffffff" />
+            <circle cx="12" cy="12.5" r="3.5" fill="#cfe3f8" />
+            <path d="M8 6l1.5-2.5h5L16 6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="display-font text-lg sm:text-xl font-extrabold tracking-tight text-[#45588a]">
+            Ploypix.digital · เช่ากล้องดิจิตอลเรียลไทม์
+          </h1>
+          <p class="text-xs text-[#5d72a6]">
+            ร้าน Ploypix.digital · ระบบจองและอัปเดตสถานะสดแบบ Realtime
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Status Pills -->
+      <div class="flex items-center flex-wrap gap-2 sm:gap-3">
+        <!-- Realtime Sync Badge -->
+        <div id="syncStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
+          <span id="syncStatusText">Realtime Sync Active · เชื่อมต่อเรียลไทม์</span>
+        </div>
+
+        <!-- Active Bookings Counter -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-[#45588a] text-white shadow-sm">
+          <span>คิวเช่าทั้งหมด:</span>
+          <span id="activeBookingCount" class="px-2 py-0.5 rounded-full bg-white/20 text-white">0</span>
+        </div>
+
+        <!-- Quick Jump to Booking Form -->
+        <button
+          type="button"
+          onclick="scrollToBooking()"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-[#45588a] border border-[#8abcf0] hover:bg-[#eaf3fd] transition cursor-pointer"
+        >
+          + จองกล้องเลย
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    <!-- Hero Header Card -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#cfe3f8] text-[#45588a] text-xs font-bold">
+            <svg class="w-3.5 h-3.5 fill-current text-white drop-shadow" viewBox="0 0 24 24">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+            </svg>
+            <span>PLOYPIX.DIGITAL · STAR DIGICAM RENTAL · อัปเดตทุกการจองทันที</span>
+          </div>
+          <h2 class="display-font text-2xl sm:text-3xl font-extrabold text-[#45588a] leading-snug">
+            เลือกกล้องและแพ็กเกจเวลาเช่ากับ Ploypix.digital แบบเรียลไทม์
+          </h2>
+          <p class="text-sm sm:text-base text-[#55699c]">
+            รองรับการเช่าทั้งแบบรายชั่วโมง (3 / 5 / 8 ชั่วโมง) และรายวัน (1 / 2 / 3 วัน) กดเลือกแพ็กเกจที่ต้องการได้ทันที ระบบจะคำนวณเวลารับ-คืนและซิงก์ข้อมูลสดทุกหน้าจอ
+          </p>
+        </div>
+
+        <!-- Filter & Mode Bar -->
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+          <div class="text-xs font-bold text-[#45588a] uppercase tracking-wide">กรองรุ่นกล้อง:</div>
+          <div id="cameraFilterGroup" class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-filter="ALL"
+              onclick="setCameraFilter('ALL')"
+              class="filter-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#45588a] text-white shadow-sm transition cursor-pointer"
+            >
+              ทั้งหมด (3 รุ่น)
+            </button>
+            <button
+              type="button"
+              data-filter="canon-ixy-800is"
+              onclick="setCameraFilter('canon-ixy-800is')"
+              class="filter-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-[#45588a] border border-[#b8d6f5] hover:bg-[#eef6fe] transition cursor-pointer"
+            >
+              Canon IXY 800is
+            </button>
+            <button
+              type="button"
+              data-filter="kitbeez-kf-3"
+              onclick="setCameraFilter('kitbeez-kf-3')"
+              class="filter-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-[#45588a] border border-[#b8d6f5] hover:bg-[#eef6fe] transition cursor-pointer"
+            >
+              KiTBEEZ KF-3
+            </button>
+            <button
+              type="button"
+              data-filter="canon-powershot-a580"
+              onclick="setCameraFilter('canon-powershot-a580')"
+              class="filter-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-[#45588a] border border-[#b8d6f5] hover:bg-[#eef6fe] transition cursor-pointer"
+            >
+              Canon PowerShot A580
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Camera Showcase Grid (3 Models from Uploaded Images) -->
+    <section aria-label="รายการกล้องและราคาเช่า">
+      <div id="cameraGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <!-- Rendered dynamically via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Booking & Live Realtime Queue Section -->
+    <section id="bookingSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Interactive Booking Form (5 cols) -->
+      <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-[#cfe3f8] pb-3.5">
+          <div>
+            <span class="text-xs font-bold text-[#6f86bd] block">INSTANT RESERVATION</span>
+            <h3 class="display-font text-xl font-extrabold text-[#45588a]">จองคิวเช่ากล้อง</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#e6f1fc] text-[#45588a] text-xs font-bold">
+            ส่งข้อมูลสดทันที
+          </span>
+        </div>
+
+        <!-- Alert / Notification Banner (No alert() used) -->
+        <div id="formFeedback" class="hidden rounded-2xl px-4 py-3 text-sm font-semibold"></div>
+
+        <form id="bookingForm" class="space-y-4">
+          <!-- Camera Selection -->
+          <div>
+            <label for="bookingCamera" class="block text-xs font-bold text-[#45588a] mb-1.5">
+              เลือกรุ่นกล้อง *
+            </label>
+            <select
+              id="bookingCamera"
+              name="cameraId"
+              onchange="onCameraOrPackageChange()"
+              class="w-full rounded-2xl border-2 border-[#c3dcf7] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2f3e66] focus:outline-none focus:border-[#45588a]"
+            >
+              <option value="canon-ixy-800is">Canon IXY 800is</option>
+              <option value="kitbeez-kf-3">KiTBEEZ KF-3</option>
+              <option value="canon-powershot-a580">Canon powershot A580</option>
+            </select>
+          </div>
+
+          <!-- Selected Camera Photo Preview & Custom Photo Uploader -->
+          <div class="rounded-2xl bg-[#f3f8fe] border border-[#c3dcf7] p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="selectedCameraThumb" class="w-16 h-12 rounded-xl bg-white border border-[#d6e7fa] flex items-center justify-center overflow-hidden shrink-0">
+                <!-- Populated dynamically -->
+              </div>
+              <div class="min-w-0">
+                <p id="selectedCameraThumbTitle" class="text-xs font-extrabold text-[#45588a] truncate">Canon IXY 800is</p>
+                <p class="text-[11px] text-[#5d72a6] truncate">รูปแสดงในคิวเช่าเรียลไทม์ (เปลี่ยนรูปได้)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label
+                for="customCameraPhotoInput"
+                class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#e5f1fc] text-[#45588a] border border-[#9ec6f0] text-[11px] font-bold cursor-pointer transition"
+              >
+                เปลี่ยนรูป
+              </label>
+              <button
+                type="button"
+                onclick="resetCurrentCameraPhoto()"
+                title="คืนค่ารูปมาตรฐาน"
+                class="px-2 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-[#5d72a6] hover:text-rose-600 border border-[#d6e7fa] text-[11px] font-bold cursor-pointer transition"
+              >
+                รีเซ็ต
+              </button>
+              <input
+                type="file"
+                id="customCameraPhotoInput"
+                accept="image/*"
+                onchange="handleCustomCameraPhotoUpload(event)"
+                class="hidden"
+              />
+            </div>
+          </div>
+
+          <!-- Rental Package Selection -->
+          <div>
+            <label for="bookingPackage" class="block text-xs font-bold text-[#45588a] mb-1.5">
+              เลือกแพ็กเกจระยะเวลาเช่า *
+            </label>
+            <select
+              id="bookingPackage"
+              name="packageKey"
+              onchange="onCameraOrPackageChange()"
+              class="w-full rounded-2xl border-2 border-[#c3dcf7] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2f3e66] focus:outline-none focus:border-[#45588a]"
+            >
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- Extra Alkaline Battery Pairs (80 THB/pair) -->
+          <div class="rounded-2xl bg-[#eef6fe] border border-[#c3dcf7] p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-[#45588a]">
+                  ถ่านพรีเมี่ยมอัลคาไลน์ (ซื้อเพิ่มคู่ละ 80 บาท)
+                </p>
+                <p id="batteryNoteHint" class="text-[11px] text-[#5c72a8]">
+                  *ราคานี้ให้ถ่าน พรีเมี่ยมอัลคาไลน์ 1 คู่ ทุกออเดอร์ · ซื้อเพิ่มคู่ละ 80 บาท*
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="adjustExtraBatteries(-1)"
+                  aria-label="ลดจำนวนถ่านซื้อเพิ่ม"
+                  class="w-8 h-8 rounded-xl bg-white border border-[#9ec6f0] text-[#45588a] font-extrabold hover:bg-[#dcebfa] transition cursor-pointer"
+                >
+                  -
+                </button>
+                <span id="extraBatteryCount" class="w-6 text-center text-sm font-extrabold text-[#2f3e66]">0</span>
+                <button
+                  type="button"
+                  onclick="adjustExtraBatteries(1)"
+                  aria-label="เพิ่มจำนวนถ่านซื้อเพิ่ม"
+                  class="w-8 h-8 rounded-xl bg-white border border-[#9ec6f0] text-[#45588a] font-extrabold hover:bg-[#dcebfa] transition cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start Date & Time -->
+          <div>
+            <label for="bookingStartAt" class="block text-xs font-bold text-[#45588a] mb-1.5">
+              วันและเวลารับกล้อง (เริ่มเช่า) *
+            </label>
+            <input
+              type="datetime-local"
+              id="bookingStartAt"
+              name="startAt"
+              onchange="updatePriceSummary()"
+              required
+              class="w-full rounded-2xl border-2 border-[#c3dcf7] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#2f3e66] focus:outline-none focus:border-[#45588a]"
+            />
+            <p class="mt-1.5 text-xs font-semibold text-[#55699c]">
+              กำหนดคืนกล้องโดยประมาณ: <span id="estimatedReturnPreview" class="font-extrabold text-[#45588a]">-</span>
+            </p>
+          </div>
+
+          <!-- Customer Name & Contact -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="customerName" class="block text-xs font-bold text-[#45588a] mb-1.5">
+                ชื่อผู้เช่า / IG *
+              </label>
+              <input
+                type="text"
+                id="customerName"
+                name="customerName"
+                required
+                placeholder="เช่น @ploy.film หรือ มินนี่"
+                class="w-full rounded-2xl border-2 border-[#c3dcf7] bg-white px-3.5 py-2.5 text-sm text-[#2f3e66] focus:outline-none focus:border-[#45588a]"
+              />
+            </div>
+            <div>
+              <label for="customerContact" class="block text-xs font-bold text-[#45588a] mb-1.5">
+                เบอร์โทร / ช่องทางติดต่อ
+              </label>
+              <input
+                type="text"
+                id="customerContact"
+                name="customerContact"
+                placeholder="เช่น 08x-xxx-xxxx"
+                class="w-full rounded-2xl border-2 border-[#c3dcf7] bg-white px-3.5 py-2.5 text-sm text-[#2f3e66] focus:outline-none focus:border-[#45588a]"
+              />
+            </div>
+          </div>
+
+          <!-- Note -->
+          <div>
+            <label for="bookingNote" class="block text-xs font-bold text-[#45588a] mb-1.5">
+              หมายเหตุเพิ่มเติม
+            </label>
+            <input
+              type="text"
+              id="bookingNote"
+              name="note"
+              placeholder="จุดนัดรับกล้อง / เวลาคืนโดยประมาณ"
+              class="w-full rounded-2xl border-2 border-[#c3dcf7] bg-white px-3.5 py-2.5 text-sm text-[#2f3e66] focus:outline-none focus:border-[#45588a]"
+            />
+          </div>
+
+          <!-- Price Breakdown Summary -->
+          <div class="rounded-2xl bg-[#45588a] text-white p-4 space-y-1.5 shadow-md">
+            <div class="flex items-center justify-between text-xs text-blue-100">
+              <span>ค่าเช่าแพ็กเกจ:</span>
+              <span id="summaryPackagePrice">0 บาท</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-blue-100">
+              <span>ถ่านอัลคาไลน์ซื้อเพิ่ม (<span id="summaryBatteryPairs">0</span> คู่ × 80 บาท):</span>
+              <span id="summaryBatteryPrice">0 บาท</span>
+            </div>
+            <div class="border-t border-white/20 pt-2 flex items-center justify-between">
+              <span class="text-sm font-bold">ยอดรวมสุทธิ</span>
+              <span id="summaryTotalPrice" class="display-font text-2xl font-extrabold text-white">0 บาท</span>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="submitBookingBtn"
+            class="w-full py-3.5 px-5 rounded-2xl bg-[#45588a] hover:bg-[#354673] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-[#45588a]/25 transition transform active:scale-[0.99] cursor-pointer"
+          >
+            ยืนยันการจองเรียลไทม์
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Live Realtime Bookings Feed (7 cols) -->
+      <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#cfe3f8] pb-3.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
+              <span class="text-xs font-extrabold text-emerald-700 tracking-wide">LIVE REALTIME FEED</span>
+            </div>
+            <h3 class="display-font text-xl font-extrabold text-[#45588a]">
+              รายการเช่าเรียลไทม์ (Live Bookings)
+            </h3>
+          </div>
+
+          <!-- Status Filter Tabs -->
+          <div class="flex flex-wrap gap-1.5" id="statusFilterTabs">
+            <button
+              type="button"
+              data-status="ALL"
+              onclick="setStatusFilter('ALL')"
+              class="status-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#45588a] text-white cursor-pointer"
+            >
+              ทั้งหมด
+            </button>
+            <button
+              type="button"
+              data-status="รอยืนยัน"
+              onclick="setStatusFilter('รอยืนยัน')"
+              class="status-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#eef6fe] text-[#45588a] hover:bg-[#dcebfa] cursor-pointer"
+            >
+              รอยืนยัน
+            </button>
+            <button
+              type="button"
+              data-status="กำลังใช้งาน"
+              onclick="setStatusFilter('กำลังใช้งาน')"
+              class="status-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#eef6fe] text-[#45588a] hover:bg-[#dcebfa] cursor-pointer"
+            >
+              กำลังใช้งาน
+            </button>
+            <button
+              type="button"
+              data-status="คืนกล้องแล้ว"
+              onclick="setStatusFilter('คืนกล้องแล้ว')"
+              class="status-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#eef6fe] text-[#45588a] hover:bg-[#dcebfa] cursor-pointer"
+            >
+              คืนกล้องแล้ว
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Stats Strip -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-2xl bg-[#f3f8fe] border border-[#d6e7fa] p-3">
+            <div class="text-[11px] font-bold text-[#6178b0]">รอยืนยัน</div>
+            <div id="statPending" class="display-font text-xl font-extrabold text-amber-600">0</div>
+          </div>
+          <div class="rounded-2xl bg-[#f3f8fe] border border-[#d6e7fa] p-3">
+            <div class="text-[11px] font-bold text-[#6178b0]">กำลังใช้งาน</div>
+            <div id="statActive" class="display-font text-xl font-extrabold text-sky-600">0</div>
+          </div>
+          <div class="rounded-2xl bg-[#f3f8fe] border border-[#d6e7fa] p-3">
+            <div class="text-[11px] font-bold text-[#6178b0]">คืนกล้องแล้ว</div>
+            <div id="statReturned" class="display-font text-xl font-extrabold text-emerald-600">0</div>
+          </div>
+        </div>
+
+        <!-- Bookings Container -->
+        <div id="bookingsList" class="space-y-3 max-h-[640px] overflow-y-auto pr-1">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 pt-2 text-center text-xs text-[#4f6499]">
+    <p class="font-semibold">
+      Ploypix.digital · Canon IXY 800is · KiTBEEZ KF-3 · Canon powershot A580 — ระบบเช่ากล้องเรียลไทม์ธีมฟ้าพาสเทลลายดาว
+    </p>
+    <p class="mt-1 opacity-85">
+      *ราคานี้ให้ถ่าน พรีเมี่ยมอัลคาไลน์ 1 คู่ ทุกออเดอร์ · ซื้อเพิ่มคู่ละ 80 บาท*
+    </p>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, onValue, push, set, update, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const BATTERY_PAIR_PRICE = 80;
+
+    // Exact camera models, packages, and prices from the uploaded cards
+    const CAMERAS = {
+      "canon-ixy-800is": {
+        id: "canon-ixy-800is",
+        name: "Canon IXY 800is",
+        subtitle: "Silver Compact · 4x Optical Zoom",
+        badge: "ยอดนิยม",
+        batteryNote: "*ราคานี้ให้ถ่าน พรีเมี่ยมอัลคาไลน์ 1 คู่ ทุกออเดอร์ · ซื้อเพิ่มคู่ละ 80 บาท*",
+        packages: [
+          { key: "3h", label: "3 hour", hoursOrDays: "3 ชม.", durationHours: 3, price: 119 },
+          { key: "5h", label: "5 hour", hoursOrDays: "5 ชม.", durationHours: 5, price: 169 },
+          { key: "8h", label: "8 hour", hoursOrDays: "8 ชม.", durationHours: 8, price: 199 },
+          { key: "1d", label: "1 day", hoursOrDays: "1 วัน", durationHours: 24, price: 250 },
+          { key: "2d", label: "2 day", hoursOrDays: "2 วัน", durationHours: 48, price: 400 },
+          { key: "3d", label: "3 day", hoursOrDays: "3 วัน", durationHours: 72, price: 600 }
+        ],
+        renderSvg: () => `
+          <svg viewBox="0 0 280 155" class="w-52 sm:w-56 h-auto drop-shadow-[0_10px_14px_rgba(69,88,138,0.2)]" role="img" aria-label="Canon IXY 800is">
+            <defs>
+              <linearGradient id="ixySilver" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e5e9ef" />
+                <stop offset="48%" stop-color="#cfd5de" />
+                <stop offset="100%" stop-color="#aeb7c4" />
+              </linearGradient>
+              <linearGradient id="ixyLensRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5f7fa" />
+                <stop offset="50%" stop-color="#b4becb" />
+                <stop offset="100%" stop-color="#7c8796" />
+              </linearGradient>
+              <radialGradient id="ixyGlass" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#3a5378" />
+                <stop offset="55%" stop-color="#182234" />
+                <stop offset="100%" stop-color="#0a0e17" />
+              </radialGradient>
+            </defs>
+            <!-- Top shutter button -->
+            <rect x="74" y="18" width="22" height="8" rx="4" fill="#c2cbd6" stroke="#8a96a6" stroke-width="1.5" />
+            <!-- Main slim silver body -->
+            <rect x="44" y="25" width="192" height="114" rx="18" fill="url(#ixySilver)" stroke="#8f9ba9" stroke-width="2" />
+            <!-- Left Canon vertical label -->
+            <text x="67" y="96" transform="rotate(-90 67 96)" fill="#495466" font-family="Prompt, sans-serif" font-weight="700" font-size="14" letter-spacing="1">Canon</text>
+            <text x="82" y="102" transform="rotate(-90 82 102)" fill="#5d697d" font-family="sans-serif" font-weight="600" font-size="6.5" letter-spacing="0.8">DIGITAL IXUS 800 IS</text>
+            <!-- Optical viewfinder & AF assist -->
+            <rect x="122" y="38" width="17" height="14" rx="3" fill="#2c3545" stroke="#8e9aa8" stroke-width="1.5" />
+            <circle cx="147" cy="45" r="4.5" fill="#252c38" stroke="#9aa5b3" stroke-width="1.2" />
+            <!-- Xenon flash window -->
+            <rect x="176" y="36" width="42" height="17" rx="4" fill="#e8eef5" stroke="#96a2b0" stroke-width="1.5" />
+            <line x1="184" y1="36" x2="184" y2="53" stroke="#b3becb" stroke-width="1" />
+            <line x1="192" y1="36" x2="192" y2="53" stroke="#b3becb" stroke-width="1" />
+            <line x1="200" y1="36" x2="200" y2="53" stroke="#b3becb" stroke-width="1" />
+            <line x1="208" y1="36" x2="208" y2="53" stroke="#b3becb" stroke-width="1" />
+            <!-- Main Lens Assembly -->
+            <circle cx="162" cy="92" r="39" fill="url(#ixyLensRing)" stroke="#7c8796" stroke-width="2" />
+            <circle cx="162" cy="92" r="33" fill="#232b38" stroke="#9ba6b5" stroke-width="1.5" />
+            <circle cx="162" cy="92" r="24" fill="url(#ixyGlass)" stroke="#4c586b" stroke-width="1.5" />
+            <circle cx="162" cy="92" r="11" fill="#0d131f" />
+            <ellipse cx="154" cy="84" rx="6" ry="3.5" transform="rotate(-30 154 84)" fill="#8abcf0" opacity="0.55" />
+            <text x="162" y="64" text-anchor="middle" fill="#dce4ef" font-size="5" font-weight="700" letter-spacing="0.7">ZOOM LENS 4x IS</text>
+            <!-- Right 6.0 MEGA PIXELS -->
+            <text x="214" y="102" transform="rotate(-90 214 102)" fill="#5d697d" font-size="6.5" font-weight="700" letter-spacing="0.6">6.0 MEGA PIXELS</text>
+          </svg>
+        `
+      },
+      "kitbeez-kf-3": {
+        id: "kitbeez-kf-3",
+        name: "KiTBEEZ KF-3",
+        subtitle: "Pastel Mint DigiCam · 18X Powerful Zoom",
+        badge: "ราคาน่ารัก",
+        batteryNote: "*ราคานี้ให้ถ่าน พรีเมี่ยมอัลคาไลน์ 1 คู่ ทุกออเดอร์ · ซื้อเพิ่มคู่ละ 80 บาท*",
+        packages: [
+          { key: "3h", label: "3 hour", hoursOrDays: "3 ชม.", durationHours: 3, price: 59 },
+          { key: "5h", label: "5 hour", hoursOrDays: "5 ชม.", durationHours: 5, price: 89 },
+          { key: "8h", label: "8 hour", hoursOrDays: "8 ชม.", durationHours: 8, price: 119 },
+          { key: "1d", label: "1 day", hoursOrDays: "1 วัน", durationHours: 24, price: 150 },
+          { key: "2d", label: "2 day", hoursOrDays: "2 วัน", durationHours: 48, price: 250 },
+          { key: "3d", label: "3 day", hoursOrDays: "3 วัน", durationHours: 72, price: 350 }
+        ],
+        renderSvg: () => `
+          <svg viewBox="0 0 280 155" class="w-52 sm:w-56 h-auto drop-shadow-[0_10px_14px_rgba(69,88,138,0.2)]" role="img" aria-label="KiTBEEZ KF-3">
+            <defs>
+              <linearGradient id="mintShell" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c9ebd8" />
+                <stop offset="55%" stop-color="#b2dec6" />
+                <stop offset="100%" stop-color="#96c7ac" />
+              </linearGradient>
+              <linearGradient id="mintSilverRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f2f5f8" />
+                <stop offset="50%" stop-color="#c3cbd6" />
+                <stop offset="100%" stop-color="#8b96a6" />
+              </linearGradient>
+            </defs>
+            <!-- Top bump & shutter -->
+            <path d="M126 24 Q152 14 178 24 Z" fill="#c7d0da" stroke="#8a96a6" stroke-width="1.5" />
+            <rect x="78" y="19" width="22" height="7" rx="3.5" fill="#d5dde6" stroke="#8a96a6" stroke-width="1.5" />
+            <!-- Left strap lug -->
+            <rect x="35" y="45" width="12" height="18" rx="5" fill="#c7d0da" stroke="#8a96a6" stroke-width="1.5" />
+            <!-- Rounded mint camera body -->
+            <rect x="45" y="24" width="190" height="112" rx="28" fill="url(#mintShell)" stroke="#7fa992" stroke-width="2" />
+            <!-- Front LED / Flash -->
+            <rect x="103" y="47" width="18" height="10" rx="3" fill="#f7e59c" stroke="#8ba697" stroke-width="1.3" />
+            <!-- kit BEEZ logo on bottom left -->
+            <g transform="translate(74, 106)">
+              <circle cx="9" cy="6" r="8" fill="#1e242b" />
+              <text x="9" y="8.5" text-anchor="middle" fill="#ffffff" font-size="6" font-weight="800">kit</text>
+              <text x="20" y="9" fill="#1e242b" font-family="Prompt, sans-serif" font-weight="800" font-size="10">BEEZ</text>
+            </g>
+            <!-- Large Circular Lens -->
+            <circle cx="168" cy="82" r="39" fill="url(#mintSilverRing)" stroke="#7c8796" stroke-width="2" />
+            <circle cx="168" cy="82" r="33" fill="#222936" stroke="#9da8b8" stroke-width="1.5" />
+            <circle cx="168" cy="82" r="23" fill="#152238" stroke="#4d6285" stroke-width="1.5" />
+            <circle cx="168" cy="82" r="10" fill="#0b101a" />
+            <ellipse cx="160" cy="74" rx="6" ry="3.5" transform="rotate(-25 160 74)" fill="#75b5f0" opacity="0.55" />
+            <text x="168" y="54" text-anchor="middle" fill="#dce6f2" font-size="4.8" font-weight="700">18X Powerful Zoom</text>
+            <text x="168" y="111" text-anchor="middle" fill="#dce6f2" font-size="4.6" font-weight="600">FNO.2.2 f=3.83mm</text>
+          </svg>
+        `
+      },
+      "canon-powershot-a580": {
+        id: "canon-powershot-a580",
+        name: "Canon powershot A580",
+        subtitle: "8.0 Mega Pixels · 4x Optical Zoom · แถมถ่าน 1 คู่",
+        badge: "แถมถ่าน 1 คู่",
+        batteryNote: "*ราคานี้ให้ถ่าน พรีเมี่ยมอัลคาไลน์ 1 คู่ ทุกออเดอร์ · ซื้อเพิ่มคู่ละ 80 บาท*",
+        packages: [
+          { key: "3h", label: "3 hour", hoursOrDays: "3 ชม.", durationHours: 3, price: 159 },
+          { key: "5h", label: "5 hour", hoursOrDays: "5 ชม.", durationHours: 5, price: 189 },
+          { key: "8h", label: "8 hour", hoursOrDays: "8 ชม.", durationHours: 8, price: 239 },
+          { key: "1d", label: "1 day", hoursOrDays: "1 วัน", durationHours: 24, price: 300 },
+          { key: "2d", label: "2 day", hoursOrDays: "2 วัน", durationHours: 48, price: 500 },
+          { key: "3d", label: "3 day", hoursOrDays: "3 วัน", durationHours: 72, price: 700 }
+        ],
+        renderSvg: () => `
+          <svg viewBox="0 0 280 155" class="w-52 sm:w-56 h-auto drop-shadow-[0_10px_14px_rgba(69,88,138,0.2)]" role="img" aria-label="Canon powershot A580">
+            <defs>
+              <linearGradient id="a580Body" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e3e7ed" />
+                <stop offset="50%" stop-color="#c8d0da" />
+                <stop offset="100%" stop-color="#a5b0be" />
+              </linearGradient>
+              <linearGradient id="a580Grip" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d2d9e2" />
+                <stop offset="100%" stop-color="#9ca7b5" />
+              </linearGradient>
+            </defs>
+            <!-- Mode dial & shutter on top -->
+            <ellipse cx="106" cy="21" rx="18" ry="5" fill="#cbd2dc" stroke="#8591a1" stroke-width="1.5" />
+            <circle cx="78" cy="21" r="6" fill="#d9e0e8" stroke="#8591a1" stroke-width="1.5" />
+            <!-- Main body -->
+            <rect x="46" y="24" width="188" height="114" rx="18" fill="url(#a580Body)" stroke="#8894a4" stroke-width="2" />
+            <!-- Ergonomic grip curve on left -->
+            <path d="M46 42 Q84 36 86 82 Q88 126 46 122 Z" fill="url(#a580Grip)" stroke="#8f9ba9" stroke-width="1.5" />
+            <!-- Canon text & PowerShot A580 -->
+            <text x="67" y="92" transform="rotate(-90 67 92)" fill="#4c5769" font-family="Prompt, sans-serif" font-weight="700" font-size="13.5">Canon</text>
+            <text x="95" y="96" transform="rotate(-90 95 96)" fill="#5c687c" font-size="6.5" font-weight="600">PowerShot A580</text>
+            <!-- Speaker / mic dots -->
+            <circle cx="105" cy="64" r="1.8" fill="#525d70" />
+            <circle cx="110" cy="67" r="1.8" fill="#525d70" />
+            <circle cx="115" cy="70" r="1.8" fill="#525d70" />
+            <!-- Viewfinder & Flash -->
+            <rect x="131" y="38" width="16" height="14" rx="3" fill="#2c3545" stroke="#8e9aa8" stroke-width="1.4" />
+            <circle cx="155" cy="45" r="4" fill="#272e3b" stroke="#9aa5b3" stroke-width="1.2" />
+            <rect x="176" y="36" width="42" height="17" rx="4" fill="#e9eff6" stroke="#96a2b0" stroke-width="1.5" />
+            <text x="206" y="64" text-anchor="middle" fill="#586478" font-size="6.5" font-weight="800">4x</text>
+            <text x="206" y="70" text-anchor="middle" fill="#6a768a" font-size="4.3" font-weight="700">OPTICAL ZOOM</text>
+            <!-- Lens -->
+            <circle cx="155" cy="94" r="37" fill="#dce2ea" stroke="#7d8898" stroke-width="2" />
+            <circle cx="155" cy="94" r="31" fill="#222936" stroke="#9da8b8" stroke-width="1.5" />
+            <circle cx="155" cy="94" r="22" fill="#142136" stroke="#4d6285" stroke-width="1.5" />
+            <circle cx="155" cy="94" r="10" fill="#0b101a" />
+            <ellipse cx="147" cy="86" rx="5.5" ry="3.2" transform="rotate(-25 147 86)" fill="#8abcf0" opacity="0.55" />
+            <text x="155" y="68" text-anchor="middle" fill="#dce6f2" font-size="4.6" font-weight="700">CANON ZOOM LENS 4x</text>
+            <text x="155" y="121" text-anchor="middle" fill="#dce6f2" font-size="4.4" font-weight="600">5.8-23.2mm 1:2.6-5.5</text>
+            <!-- Bottom right 8.0 MEGA PIXELS -->
+            <text x="212" y="114" text-anchor="middle" fill="#586478" font-size="7.5" font-weight="800">8.0</text>
+            <text x="212" y="120" text-anchor="middle" fill="#6a768a" font-size="4.5" font-weight="700">MEGA PIXELS</text>
+          </svg>
+        `
+      }
+    };
+
+    // Initial seed bookings so the live queue is immediately informative
+    const SEED_BOOKINGS = {
+      "seed-1": {
+        cameraId: "canon-ixy-800is",
+        cameraName: "Canon IXY 800is",
+        packageKey: "1d",
+        packageLabel: "1 day (1 วัน)",
+        packagePrice: 250,
+        extraBatteries: 0,
+        batteryPrice: 0,
+        totalPrice: 250,
+        startAt: "2026-12-10T21:00",
+        customerName: "@mint.pastel",
+        customerContact: "IG: @mint.pastel",
+        note: "รับกล้องหน้า BTS สยาม",
+        status: "กำลังใช้งาน",
+        createdAt: Date.now() - 1000 * 60 * 35
+      },
+      "seed-2": {
+        cameraId: "canon-powershot-a580",
+        cameraName: "Canon powershot A580",
+        packageKey: "5h",
+        packageLabel: "5 hour (5 ชม.)",
+        packagePrice: 189,
+        extraBatteries: 1,
+        batteryPrice: 80,
+        totalPrice: 269,
+        startAt: "2026-12-11T10:00",
+        customerName: "@tonnam.film",
+        customerContact: "089-123-4567",
+        note: "ขอถ่านสำรองเพิ่ม 1 คู่",
+        status: "รอยืนยัน",
+        createdAt: Date.now() - 1000 * 60 * 12
+      },
+      "seed-3": {
+        cameraId: "kitbeez-kf-3",
+        cameraName: "KiTBEEZ KF-3",
+        packageKey: "3h",
+        packageLabel: "3 hour (3 ชม.)",
+        packagePrice: 59,
+        extraBatteries: 0,
+        batteryPrice: 0,
+        totalPrice: 59,
+        startAt: "2026-12-10T14:00",
+        customerName: "@bam.diary",
+        customerContact: "Line: bamdiary",
+        note: "ถ่ายคาเฟ่เสร็จเรียบร้อย",
+        status: "คืนกล้องแล้ว",
+        createdAt: Date.now() - 1000 * 60 * 120
+      }
+    };
+
+    let state = {
+      cameraFilter: "ALL",
+      statusFilter: "ALL",
+      selectedCameraId: "canon-ixy-800is",
+      selectedPackageKey: "3h",
+      extraBatteries: 0,
+      customPhotos: {},
+      bookings: { ...SEED_BOOKINGS },
+      isRealtimeConnected: false,
+      dbRef: null
+    };
+
+    function getCameraVisualHtml(cameraId, sizeClass = "w-52 sm:w-56 h-auto") {
+      const customUrl = state.customPhotos[cameraId];
+      if (customUrl) {
+        const camName = CAMERAS[cameraId]?.name || "กล้องดิจิตอล";
+        return `<img src="${customUrl}" alt="${escapeHtml(camName)}" class="${sizeClass} object-contain rounded-xl" />`;
+      }
+      const cam = CAMERAS[cameraId] || CAMERAS["canon-ixy-800is"];
+      return cam.renderSvg(sizeClass);
+    }
+
+    function updateSelectedCameraPreview() {
+      const cam = CAMERAS[state.selectedCameraId] || CAMERAS["canon-ixy-800is"];
+      document.getElementById("selectedCameraThumbTitle").textContent = cam.name;
+      document.getElementById("selectedCameraThumb").innerHTML = getCameraVisualHtml(cam.id, "w-14 h-10");
+    }
+
+    // Attempt Firebase Realtime Database connection when __firebase_config is provided
+    function initRealtimeDatabase() {
+      try {
+        if (typeof window.__firebase_config !== "undefined" && window.__firebase_config) {
+          const parsedConfig = typeof window.__firebase_config === "string"
+            ? JSON.parse(window.__firebase_config)
+            : window.__firebase_config;
+
+          if (parsedConfig && parsedConfig.databaseURL) {
+            const app = initializeApp(parsedConfig);
+            const db = getDatabase(app);
+            const appId = typeof window.__app_id !== "undefined" ? window.__app_id : "pastel-digicam-rental";
+            const bookingsRef = ref(db, `artifacts/${appId}/public/data/cameraBookings`);
+            state.dbRef = bookingsRef;
+
+            const connectedRef = ref(db, ".info/connected");
+            onValue(connectedRef, (snap) => {
+              state.isRealtimeConnected = Boolean(snap.val());
+              updateSyncBadge();
+            });
+
+            onValue(bookingsRef, (snapshot) => {
+              const data = snapshot.val();
+              if (data && typeof data === "object") {
+                state.bookings = data;
+              } else {
+                state.bookings = {};
+              }
+              renderBookings();
+            }, (err) => {
+              console.error("Realtime listener error:", err);
+              state.isRealtimeConnected = false;
+              updateSyncBadge("โหมดซิงก์ภายในเบราว์เซอร์ (Offline/Demo)");
+            });
+            return;
+          }
+        }
+      } catch (error) {
+        console.warn("Firebase Realtime Database config not detected, running local live state:", error);
+      }
+
+      // BroadcastChannel enables instant real-time cross-tab sync even without external Firebase config
+      if ("BroadcastChannel" in window) {
+        const channel = new BroadcastChannel("ploypix_digital_realtime_sync");
+        channel.onmessage = (event) => {
+          if (event.data && event.data.type === "BOOKINGS_UPDATE" && event.data.bookings) {
+            state.bookings = event.data.bookings;
+            renderBookings();
+          }
+          if (event.data && event.data.type === "PHOTOS_UPDATE" && event.data.customPhotos) {
+            state.customPhotos = event.data.customPhotos;
+            renderCameraCards();
+            updateSelectedCameraPreview();
+            renderBookings();
+          }
+        };
+        state.channel = channel;
+      }
+      state.isRealtimeConnected = true;
+      updateSyncBadge("Ploypix.digital · Realtime Sync Active");
+    }
+
+    function broadcastLocalUpdate() {
+      if (state.channel) {
+        state.channel.postMessage({
+          type: "BOOKINGS_UPDATE",
+          bookings: state.bookings
+        });
+      }
+    }
+
+    function broadcastPhotosUpdate() {
+      if (state.channel) {
+        state.channel.postMessage({
+          type: "PHOTOS_UPDATE",
+          customPhotos: state.customPhotos
+        });
+      }
+    }
+
+    function updateSyncBadge(customText) {
+      const badge = document.getElementById("syncStatusBadge");
+      const textEl = document.getElementById("syncStatusText");
+      if (state.isRealtimeConnected) {
+        badge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm";
+        textEl.textContent = customText || "Realtime Sync Active · เชื่อมต่อเรียลไทม์";
+      } else {
+        badge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 shadow-sm";
+        textEl.textContent = customText || "กำลังเชื่อมต่อ Realtime...";
+      }
+    }
+
+    function showFeedback(message, type = "success") {
+      const box = document.getElementById("formFeedback");
+      box.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border", "border-emerald-200", "bg-rose-50", "text-rose-800", "border-rose-200");
+      if (type === "success") {
+        box.classList.add("bg-emerald-50", "text-emerald-800", "border", "border-emerald-200");
+      } else {
+        box.classList.add("bg-rose-50", "text-rose-800", "border", "border-rose-200");
+      }
+      box.textContent = message;
+    }
+
+    // Render the 3 camera cards with all 6 rental tiers
+    function renderCameraCards() {
+      const grid = document.getElementById("cameraGrid");
+      const list = Object.values(CAMERAS).filter((cam) =>
+        state.cameraFilter === "ALL" ? true : cam.id === state.cameraFilter
+      );
+
+      grid.innerHTML = list.map((cam) => {
+        const isSelectedCam = state.selectedCameraId === cam.id;
+        return `
+          <article class="glass-card rounded-3xl p-5 flex flex-col justify-between transition ${isSelectedCam ? "ring-2 ring-[#45588a]" : ""}">
+            <div>
+              <!-- Header -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#cfe3f8] text-[#45588a] mb-1">
+                    ${cam.badge}
+                  </span>
+                  <h3 class="display-font text-xl font-extrabold text-[#45588a]">${cam.name}</h3>
+                  <p class="text-xs text-[#6076ad]">${cam.subtitle}</p>
+                </div>
+              </div>
+
+              <!-- Pastel Star Camera Stage -->
+              <div class="camera-stage rounded-2xl py-4 px-3 flex flex-col items-center justify-center mb-4 relative">
+                ${getCameraVisualHtml(cam.id, "w-52 sm:w-56 h-32 object-contain")}
+                <label
+                  for="cardUpload-${cam.id}"
+                  class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-[#45588a] border border-[#b8d6f5] text-[11px] font-bold shadow-xs cursor-pointer transition"
+                >
+                  <span>เปลี่ยนรูปสินค้า</span>
+                </label>
+                <input
+                  type="file"
+                  id="cardUpload-${cam.id}"
+                  accept="image/*"
+                  onchange="handleCardPhotoUpload(event, '${cam.id}')"
+                  class="hidden"
+                />
+              </div>
+
+              <!-- 6 Rental Packages Grid (matching left/right columns on the uploaded cards) -->
+              <div class="grid grid-cols-2 gap-2.5">
+                ${cam.packages.map((pkg) => {
+                  const active = state.selectedCameraId === cam.id && state.selectedPackageKey === pkg.key;
+                  return `
+                    <button
+                      type="button"
+                      onclick="selectCameraAndPackage('${cam.id}', '${pkg.key}')"
+                      class="tier-btn ${active ? "selected" : "bg-white text-[#45588a] border border-[#c3dcf7] hover:bg-[#eef6fe]"} rounded-2xl px-3 py-2.5 flex items-center justify-between text-left cursor-pointer"
+                    >
+                      <span class="text-xs sm:text-sm font-extrabold">${pkg.label}</span>
+                      <span class="text-sm sm:text-base font-extrabold">${pkg.price}฿</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <!-- Battery & Offer Note -->
+            <div class="mt-4 pt-3 border-t border-[#d8e8fa] flex items-center justify-between gap-2">
+              <p class="text-[11px] font-semibold text-[#556a9e] leading-relaxed">
+                ${cam.batteryNote}
+              </p>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function populatePackageSelect(cameraId, preferredKey) {
+      const cam = CAMERAS[cameraId] || CAMERAS["canon-ixy-800is"];
+      const select = document.getElementById("bookingPackage");
+      select.innerHTML = cam.packages.map((p) =>
+        `<option value="${p.key}">${p.label} (${p.hoursOrDays}) — ${p.price} บาท</option>`
+      ).join("");
+
+      const validKey = cam.packages.some((p) => p.key === preferredKey)
+        ? preferredKey
+        : cam.packages[0].key;
+      select.value = validKey;
+      state.selectedPackageKey = validKey;
+      document.getElementById("batteryNoteHint").textContent = cam.batteryNote;
+    }
+
+    function updatePriceSummary() {
+      const cam = CAMERAS[state.selectedCameraId] || CAMERAS["canon-ixy-800is"];
+      const pkg = cam.packages.find((p) => p.key === state.selectedPackageKey) || cam.packages[0];
+      const batteryCost = state.extraBatteries * BATTERY_PAIR_PRICE;
+      const total = pkg.price + batteryCost;
+
+      document.getElementById("summaryPackagePrice").textContent = `${pkg.price.toLocaleString()} บาท`;
+      document.getElementById("summaryBatteryPairs").textContent = state.extraBatteries;
+      document.getElementById("summaryBatteryPrice").textContent = `${batteryCost.toLocaleString()} บาท`;
+      document.getElementById("summaryTotalPrice").textContent = `${total.toLocaleString()} บาท`;
+      document.getElementById("extraBatteryCount").textContent = state.extraBatteries;
+
+      const startVal = document.getElementById("bookingStartAt").value;
+      const returnEl = document.getElementById("estimatedReturnPreview");
+      if (startVal) {
+        const startDate = new Date(startVal);
+        if (!Number.isNaN(startDate.getTime())) {
+          const returnDate = new Date(startDate.getTime() + (pkg.durationHours || 3) * 3600 * 1000);
+          returnEl.textContent = returnDate.toLocaleString("th-TH", {
+            dateStyle: "medium",
+            timeStyle: "short"
+          });
+          return;
+        }
+      }
+      returnEl.textContent = "-";
+    }
+
+    function renderBookings() {
+      const entries = Object.entries(state.bookings).map(([id, item]) => ({ id, ...item }));
+      entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      // Update counters
+      const pendingCount = entries.filter((b) => b.status === "รอยืนยัน").length;
+      const activeCount = entries.filter((b) => b.status === "กำลังใช้งาน").length;
+      const returnedCount = entries.filter((b) => b.status === "คืนกล้องแล้ว").length;
+
+      document.getElementById("activeBookingCount").textContent = entries.length;
+      document.getElementById("statPending").textContent = pendingCount;
+      document.getElementById("statActive").textContent = activeCount;
+      document.getElementById("statReturned").textContent = returnedCount;
+
+      const filtered = entries.filter((item) => {
+        const matchCamera = state.cameraFilter === "ALL" || item.cameraId === state.cameraFilter;
+        const matchStatus = state.statusFilter === "ALL" || item.status === state.statusFilter;
+        return matchCamera && matchStatus;
+      });
+
+      const listEl = document.getElementById("bookingsList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-[#f4f9ff] border border-dashed border-[#b6d5f5] p-8 text-center text-sm text-[#5c72a8]">
+            ยังไม่มีรายการเช่าตามตัวกรองที่เลือก ลองกดเลือกแพ็กเกจกล้องแล้วจองคิวแรกได้เลย
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadgeMap = {
+        "รอยืนยัน": "bg-amber-100 text-amber-800 border-amber-200",
+        "กำลังใช้งาน": "bg-sky-100 text-sky-800 border-sky-200",
+        "คืนกล้องแล้ว": "bg-emerald-100 text-emerald-800 border-emerald-200"
+      };
+
+      listEl.innerHTML = filtered.map((b) => {
+        const badgeStyle = statusBadgeMap[b.status] || "bg-slate-100 text-slate-700 border-slate-200";
+        const formattedStart = b.startAt ? b.startAt.replace("T", " · เวลา ") : "-";
+        const camObj = CAMERAS[b.cameraId];
+        const pkgObj = camObj?.packages.find((p) => p.key === b.packageKey);
+        let returnText = "";
+        if (b.startAt && pkgObj?.durationHours) {
+          const sDate = new Date(b.startAt);
+          if (!Number.isNaN(sDate.getTime())) {
+            const rDate = new Date(sDate.getTime() + pkgObj.durationHours * 3600 * 1000);
+            returnText = rDate.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+          }
+        }
+        return `
+          <div class="rounded-2xl bg-white/95 border border-[#d6e7fa] p-4 shadow-sm hover:shadow-md transition space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-20 h-14 rounded-xl bg-[#eef6fe] border border-[#d6e7fa] flex items-center justify-center overflow-hidden shrink-0">
+                  ${getCameraVisualHtml(b.cameraId, "w-18 h-12 object-contain")}
+                </div>
+                <div>
+                  <div class="flex items-center flex-wrap gap-2">
+                    <span class="display-font text-base font-extrabold text-[#45588a]">${b.cameraName}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#e6f1fc] text-[#45588a]">
+                      ${b.packageLabel}
+                    </span>
+                    ${b.extraBatteries > 0 ? `
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        +ถ่าน ${b.extraBatteries} คู่ (${b.batteryPrice}฿)
+                      </span>
+                    ` : ""}
+                  </div>
+                  <p class="text-xs font-semibold text-[#55699c] mt-1">
+                    ผู้เช่า: <span class="text-[#2f3e66] font-bold">${escapeHtml(b.customerName)}</span>
+                    ${b.customerContact ? ` · <span>${escapeHtml(b.customerContact)}</span>` : ""}
+                  </p>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold border ${badgeStyle}">
+                  ${b.status}
+                </span>
+                <div class="display-font text-lg font-extrabold text-[#45588a] mt-1">
+                  ${Number(b.totalPrice || 0).toLocaleString()} บาท
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-[#6076ad] flex flex-wrap items-center justify-between gap-2 bg-[#f5faff] rounded-xl px-3 py-2">
+              <span>
+                รับกล้อง: <strong class="text-[#3c4f7d]">${escapeHtml(formattedStart)}</strong>
+                ${returnText ? ` · คืนโดยประมาณ: <strong class="text-[#45588a]">${escapeHtml(returnText)}</strong>` : ""}
+              </span>
+              ${b.note ? `<span>หมายเหตุ: <strong class="text-[#3c4f7d]">${escapeHtml(b.note)}</strong></span>` : ""}
+            </div>
+
+            <!-- Quick Status Controls & Cancel/Delete -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onclick="updateBookingStatus('${b.id}', 'รอยืนยัน')"
+                  class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${b.status === "รอยืนยัน" ? "bg-amber-500 text-white border-amber-500" : "bg-white text-amber-700 border-amber-200 hover:bg-amber-50"} cursor-pointer"
+                >
+                  รอยืนยัน
+                </button>
+                <button
+                  type="button"
+                  onclick="updateBookingStatus('${b.id}', 'กำลังใช้งาน')"
+                  class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${b.status === "กำลังใช้งาน" ? "bg-sky-600 text-white border-sky-600" : "bg-white text-sky-700 border-sky-200 hover:bg-sky-50"} cursor-pointer"
+                >
+                  กำลังใช้งาน
+                </button>
+                <button
+                  type="button"
+                  onclick="updateBookingStatus('${b.id}', 'คืนกล้องแล้ว')"
+                  class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${b.status === "คืนกล้องแล้ว" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50"} cursor-pointer"
+                >
+                  คืนกล้องแล้ว
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onclick="deleteBooking('${b.id}')"
+                class="px-2.5 py-1 rounded-xl text-[11px] font-bold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer"
+              >
+                ยกเลิกรายการ
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Exposed window handlers for inline UI controls
+    window.selectCameraAndPackage = (cameraId, packageKey) => {
+      state.selectedCameraId = cameraId;
+      state.selectedPackageKey = packageKey;
+      document.getElementById("bookingCamera").value = cameraId;
+      populatePackageSelect(cameraId, packageKey);
+      updateSelectedCameraPreview();
+      updatePriceSummary();
+      renderCameraCards();
+      renderBookings();
+      scrollToBooking();
+    };
+
+    window.onCameraOrPackageChange = () => {
+      const camSelect = document.getElementById("bookingCamera");
+      const pkgSelect = document.getElementById("bookingPackage");
+      const prevCam = state.selectedCameraId;
+      state.selectedCameraId = camSelect.value;
+
+      if (prevCam !== state.selectedCameraId) {
+        populatePackageSelect(state.selectedCameraId, pkgSelect.value);
+      } else {
+        state.selectedPackageKey = pkgSelect.value;
+      }
+
+      updateSelectedCameraPreview();
+      updatePriceSummary();
+      renderCameraCards();
+    };
+
+    function applyUploadedPhoto(cameraId, file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showFeedback("กรุณาเลือกไฟล์รูปภาพ (JPG, PNG, WEBP)", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customPhotos[cameraId] = reader.result;
+        renderCameraCards();
+        updateSelectedCameraPreview();
+        renderBookings();
+        broadcastPhotosUpdate();
+        showFeedback(`อัปเดตรูปสินค้าของ ${CAMERAS[cameraId]?.name || cameraId} เรียบร้อยแล้ว`, "success");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.handleCustomCameraPhotoUpload = (event) => {
+      const file = event.target.files?.[0];
+      if (file) {
+        applyUploadedPhoto(state.selectedCameraId, file);
+        event.target.value = "";
+      }
+    };
+
+    window.handleCardPhotoUpload = (event, cameraId) => {
+      const file = event.target.files?.[0];
+      if (file) {
+        applyUploadedPhoto(cameraId, file);
+        event.target.value = "";
+      }
+    };
+
+    window.resetCurrentCameraPhoto = () => {
+      delete state.customPhotos[state.selectedCameraId];
+      renderCameraCards();
+      updateSelectedCameraPreview();
+      renderBookings();
+      broadcastPhotosUpdate();
+      showFeedback(`คืนค่ารูปมาตรฐานของ ${CAMERAS[state.selectedCameraId]?.name || state.selectedCameraId} แล้ว`, "success");
+    };
+
+    window.adjustExtraBatteries = (delta) => {
+      const next = Math.max(0, Math.min(10, state.extraBatteries + delta));
+      state.extraBatteries = next;
+      updatePriceSummary();
+    };
+
+    window.setCameraFilter = (filterId) => {
+      state.cameraFilter = filterId;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-filter") === filterId;
+        btn.className = active
+          ? "filter-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-[#45588a] text-white shadow-sm transition cursor-pointer"
+          : "filter-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-[#45588a] border border-[#b8d6f5] hover:bg-[#eef6fe] transition cursor-pointer";
+      });
+      renderCameraCards();
+      renderBookings();
+    };
+
+    window.setStatusFilter = (status) => {
+      state.statusFilter = status;
+      document.querySelectorAll(".status-tab").forEach((tab) => {
+        const active = tab.getAttribute("data-status") === status;
+        tab.className = active
+          ? "status-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#45588a] text-white cursor-pointer"
+          : "status-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-[#eef6fe] text-[#45588a] hover:bg-[#dcebfa] cursor-pointer";
+      });
+      renderBookings();
+    };
+
+    window.updateBookingStatus = async (id, nextStatus) => {
+      if (!state.bookings[id]) return;
+      state.bookings[id].status = nextStatus;
+      renderBookings();
+      broadcastLocalUpdate();
+
+      if (state.dbRef) {
+        try {
+          await update(ref(state.dbRef.parent ? state.dbRef : state.dbRef, `${state.dbRef.key}/${id}`), { status: nextStatus });
+        } catch (err) {
+          console.error("Failed to update status:", err);
+        }
+      }
+    };
+
+    window.deleteBooking = async (id) => {
+      if (!state.bookings[id]) return;
+      delete state.bookings[id];
+      renderBookings();
+      broadcastLocalUpdate();
+
+      if (state.dbRef) {
+        try {
+          await remove(ref(state.dbRef, id));
+        } catch (err) {
+          console.error("Failed to delete booking:", err);
+        }
+      }
+    };
+
+    window.scrollToBooking = () => {
+      const section = document.getElementById("bookingSection");
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+
+    // Form submission handler
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const customerName = document.getElementById("customerName").value.trim();
+      const customerContact = document.getElementById("customerContact").value.trim();
+      const startAt = document.getElementById("bookingStartAt").value;
+      const note = document.getElementById("bookingNote").value.trim();
+
+      if (!customerName || !startAt) {
+        showFeedback("กรุณากรอกชื่อผู้เช่าและวันเวลาเริ่มเช่าให้ครบถ้วน", "error");
+        return;
+      }
+
+      const cam = CAMERAS[state.selectedCameraId] || CAMERAS["canon-ixy-800is"];
+      const pkg = cam.packages.find((p) => p.key === state.selectedPackageKey) || cam.packages[0];
+      const batteryPrice = state.extraBatteries * BATTERY_PAIR_PRICE;
+      const totalPrice = pkg.price + batteryPrice;
+
+      const newBooking = {
+        cameraId: cam.id,
+        cameraName: cam.name,
+        packageKey: pkg.key,
+        packageLabel: `${pkg.label} (${pkg.hoursOrDays})`,
+        packagePrice: pkg.price,
+        extraBatteries: state.extraBatteries,
+        batteryPrice,
+        totalPrice,
+        startAt,
+        customerName,
+        customerContact,
+        note,
+        status: "รอยืนยัน",
+        createdAt: Date.now()
+      };
+
+      try {
+        if (state.dbRef) {
+          const newRef = push(state.dbRef);
+          await set(newRef, newBooking);
+        } else {
+          const localId = "bk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+          state.bookings[localId] = newBooking;
+          renderBookings();
+          broadcastLocalUpdate();
+        }
+
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerContact").value = "";
+        document.getElementById("bookingNote").value = "";
+        state.extraBatteries = 0;
+        updatePriceSummary();
+        showFeedback(`จอง ${cam.name} แพ็กเกจ ${pkg.label} เรียบร้อยแล้ว! อัปเดตบนหน้าจอเรียลไทม์ทันที`, "success");
+      } catch (err) {
+        console.error("Booking error:", err);
+        showFeedback("เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่อีกครั้ง", "error");
+      }
+    });
+
+    // Initialize default datetime-local to current local time
+    function setDefaultStartTime() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById("bookingStartAt").value = now.toISOString().slice(0, 16);
+    }
+
+    setDefaultStartTime();
+    populatePackageSelect(state.selectedCameraId, state.selectedPackageKey);
+    updateSelectedCameraPreview();
+    updatePriceSummary();
+    renderCameraCards();
+    renderBookings();
+    initRealtimeDatabase();
+  </script>
+</body>
+</html>
