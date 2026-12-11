@@ -15,7 +15,7 @@
       color: #0f172a;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(226, 232, 240, 0.9);
     }
@@ -208,7 +208,6 @@
   <!-- Firebase Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import {
       getFirestore,
       collection,
@@ -250,34 +249,7 @@
           { key: "1d", label: "1 วัน (24 ชม.)", price: 320, hours: 24 },
           { key: "2d", label: "2 วัน", price: 590, hours: 48 },
           { key: "3d", label: "3 วัน", price: 850, hours: 72 }
-        ],
-        renderSvg: () => `
-          <svg viewBox="0 0 280 155" class="w-48 sm:w-52 h-auto drop-shadow-md mx-auto">
-            <defs>
-              <linearGradient id="ixyBody" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#f8fafc"/>
-                <stop offset="50%" stop-color="#cbd5e1"/>
-                <stop offset="100%" stop-color="#94a3b8"/>
-              </linearGradient>
-              <radialGradient id="ixyLens" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#0f172a"/>
-                <stop offset="65%" stop-color="#1e293b"/>
-                <stop offset="85%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#020617"/>
-              </radialGradient>
-            </defs>
-            <rect x="35" y="24" width="210" height="114" rx="22" fill="url(#ixyBody)" stroke="#64748b" stroke-width="2"/>
-            <rect x="52" y="18" width="38" height="8" rx="4" fill="#94a3b8"/>
-            <rect x="52" y="38" width="32" height="16" rx="4" fill="#fef08a" stroke="#94a3b8" stroke-width="1.5"/>
-            <rect x="94" y="40" width="16" height="12" rx="3" fill="#1e293b"/>
-            <circle cx="152" cy="84" r="42" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
-            <circle cx="152" cy="84" r="34" fill="#334155"/>
-            <circle cx="152" cy="84" r="24" fill="url(#ixyLens)"/>
-            <circle cx="144" cy="76" r="5" fill="#ffffff" opacity="0.55"/>
-            <text x="52" y="122" font-size="10" font-weight="bold" fill="#334155" font-family="sans-serif">Canon</text>
-            <text x="52" y="131" font-size="7" fill="#475569" font-family="sans-serif">IXY DIGITAL 800 IS</text>
-          </svg>
-        `
+        ]
       },
       "kitbeez-kf3": {
         id: "kitbeez-kf3",
@@ -293,26 +265,7 @@
           { key: "1d", label: "1 วัน (24 ชม.)", price: 250, hours: 24 },
           { key: "2d", label: "2 วัน", price: 450, hours: 48 },
           { key: "3d", label: "3 วัน", price: 650, hours: 72 }
-        ],
-        renderSvg: () => `
-          <svg viewBox="0 0 280 155" class="w-48 sm:w-52 h-auto drop-shadow-md mx-auto">
-            <defs>
-              <linearGradient id="kbBody" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#334155"/>
-                <stop offset="100%" stop-color="#0f172a"/>
-              </linearGradient>
-            </defs>
-            <rect x="42" y="28" width="196" height="108" rx="18" fill="url(#kbBody)" stroke="#475569" stroke-width="2"/>
-            <rect x="42" y="28" width="196" height="24" rx="10" fill="#e2e8f0"/>
-            <rect x="64" y="19" width="32" height="9" rx="4" fill="#cbd5e1"/>
-            <rect x="58" y="34" width="26" height="12" rx="3" fill="#fde047"/>
-            <circle cx="145" cy="86" r="36" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/>
-            <circle cx="145" cy="86" r="27" fill="#1e293b"/>
-            <circle cx="145" cy="86" r="18" fill="#020617"/>
-            <circle cx="139" cy="80" r="4" fill="#38bdf8" opacity="0.7"/>
-            <text x="186" y="44" font-size="9" font-weight="bold" fill="#1e293b" font-family="sans-serif">KiTBEEZ</text>
-          </svg>
-        `
+        ]
       },
       "canon-a580": {
         id: "canon-a580",
@@ -328,30 +281,56 @@
           { key: "1d", label: "1 วัน (24 ชม.)", price: 290, hours: 24 },
           { key: "2d", label: "2 วัน", price: 540, hours: 48 },
           { key: "3d", label: "3 วัน", price: 780, hours: 72 }
-        ],
-        renderSvg: () => `
-          <svg viewBox="0 0 280 155" class="w-48 sm:w-52 h-auto drop-shadow-md mx-auto">
-            <defs>
-              <linearGradient id="a580Body" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#f1f5f9"/>
-                <stop offset="60%" stop-color="#cbd5e1"/>
-                <stop offset="100%" stop-color="#94a3b8"/>
-              </linearGradient>
-            </defs>
-            <rect x="32" y="25" width="216" height="112" rx="20" fill="url(#a580Body)" stroke="#64748b" stroke-width="2"/>
-            <path d="M32 45 Q58 45 58 82 Q58 120 32 132 Z" fill="#94a3b8" opacity="0.5"/>
-            <rect x="64" y="18" width="34" height="8" rx="4" fill="#94a3b8"/>
-            <rect x="190" y="36" width="34" height="16" rx="4" fill="#fef08a" stroke="#64748b" stroke-width="1.5"/>
-            <circle cx="140" cy="84" r="40" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
-            <circle cx="140" cy="84" r="31" fill="#1e293b"/>
-            <circle cx="140" cy="84" r="21" fill="#0f172a"/>
-            <circle cx="133" cy="77" r="5" fill="#ffffff" opacity="0.5"/>
-            <text x="184" y="122" font-size="9" font-weight="bold" fill="#334155" font-family="sans-serif">PowerShot</text>
-            <text x="196" y="131" font-size="8" fill="#475569" font-family="sans-serif">A580</text>
-          </svg>
-        `
+        ]
       }
     };
+
+    function getCameraArtwork(cameraId) {
+      if (cameraId === "kitbeez-kf3") {
+        return `
+          <svg viewBox="0 0 280 150" class="w-44 h-28 mx-auto drop-shadow">
+            <rect x="42" y="26" width="196" height="106" rx="18" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>
+            <rect x="42" y="26" width="196" height="24" rx="10" fill="#e2e8f0"/>
+            <rect x="66" y="17" width="32" height="9" rx="4" fill="#cbd5e1"/>
+            <rect x="58" y="32" width="26" height="12" rx="3" fill="#fde047"/>
+            <circle cx="145" cy="84" r="35" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle cx="145" cy="84" r="26" fill="#0f172a"/>
+            <circle cx="145" cy="84" r="16" fill="#020617"/>
+            <circle cx="139" cy="78" r="4" fill="#38bdf8" opacity="0.75"/>
+            <text x="184" y="42" font-size="9" font-weight="bold" fill="#1e293b" font-family="sans-serif">KiTBEEZ</text>
+          </svg>
+        `;
+      }
+      if (cameraId === "canon-a580") {
+        return `
+          <svg viewBox="0 0 280 150" class="w-44 h-28 mx-auto drop-shadow">
+            <rect x="34" y="24" width="212" height="108" rx="20" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/>
+            <rect x="66" y="16" width="34" height="8" rx="4" fill="#94a3b8"/>
+            <rect x="188" y="34" width="34" height="16" rx="4" fill="#fef08a" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="140" cy="82" r="38" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+            <circle cx="140" cy="82" r="29" fill="#1e293b"/>
+            <circle cx="140" cy="82" r="19" fill="#0f172a"/>
+            <circle cx="133" cy="75" r="4.5" fill="#ffffff" opacity="0.55"/>
+            <text x="182" y="118" font-size="9" font-weight="bold" fill="#334155" font-family="sans-serif">PowerShot</text>
+            <text x="195" y="127" font-size="8" fill="#475569" font-family="sans-serif">A580</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 280 150" class="w-44 h-28 mx-auto drop-shadow">
+          <rect x="36" y="24" width="208" height="108" rx="20" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="54" y="17" width="36" height="8" rx="4" fill="#94a3b8"/>
+          <rect x="54" y="36" width="30" height="15" rx="4" fill="#fef08a" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="92" y="38" width="16" height="11" rx="3" fill="#1e293b"/>
+          <circle cx="152" cy="82" r="39" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+          <circle cx="152" cy="82" r="30" fill="#334155"/>
+          <circle cx="152" cy="82" r="20" fill="#0f172a"/>
+          <circle cx="145" cy="75" r="4.5" fill="#38bdf8" opacity="0.65"/>
+          <text x="54" y="118" font-size="10" font-weight="bold" fill="#334155" font-family="sans-serif">Canon</text>
+          <text x="54" y="127" font-size="7" fill="#475569" font-family="sans-serif">IXY DIGITAL 800 IS</text>
+        </svg>
+      `;
+    }
 
     let db = null;
     let unsubscribeBookings = null;
@@ -378,7 +357,6 @@
     window.initFirebase = function () {
       try {
         const app = initializeApp(firebaseConfig);
-        try { getAnalytics(app); } catch (_) {}
         db = getFirestore(app);
 
         if (unsubscribeBookings) unsubscribeBookings();
@@ -397,7 +375,7 @@
             setConnectionUI(
               false,
               `⚠️ เชื่อมต่อโปรเจกต์ ${firebaseConfig.projectId} ได้ แต่ยังติดสิทธิ์ (${err.code})`,
-              "กรุณาตรวจสอบ Firestore Rules ใน Firebase Console ให้เป็น allow read, write: if true;"
+              "กรุณาตรวจสอบ Firestore Rules ใน Firebase Console ให้เปิดอ่าน/เขียนได้"
             );
             renderBookings();
           }
@@ -419,13 +397,13 @@
       grid.innerHTML = list.map((cam) => `
         <div class="glass-card rounded-3xl p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${cam.badge}</span>
               <span class="text-xs text-slate-400">พร้อมให้เช่า</span>
             </div>
 
-            <div class="my-3 py-3 px-2 rounded-2xl bg-gradient-to-b from-indigo-50/70 to-slate-50/80 border border-slate-100 flex items-center justify-center">
-              ${cam.renderSvg ? cam.renderSvg() : ""}
+            <div class="my-3 py-3 px-2 rounded-2xl bg-gradient-to-b from-indigo-50/80 to-slate-100/70 border border-slate-200/70 flex items-center justify-center">
+              ${getCameraArtwork(cam.id)}
             </div>
 
             <h3 class="text-lg font-bold text-slate-900">${cam.name}</h3>
