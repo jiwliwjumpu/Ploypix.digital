@@ -250,7 +250,34 @@
           { key: "1d", label: "1 วัน (24 ชม.)", price: 320, hours: 24 },
           { key: "2d", label: "2 วัน", price: 590, hours: 48 },
           { key: "3d", label: "3 วัน", price: 850, hours: 72 }
-        ]
+        ],
+        renderSvg: () => `
+          <svg viewBox="0 0 280 155" class="w-48 sm:w-52 h-auto drop-shadow-md mx-auto">
+            <defs>
+              <linearGradient id="ixyBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="50%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+              <radialGradient id="ixyLens" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="65%" stop-color="#1e293b"/>
+                <stop offset="85%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#020617"/>
+              </radialGradient>
+            </defs>
+            <rect x="35" y="24" width="210" height="114" rx="22" fill="url(#ixyBody)" stroke="#64748b" stroke-width="2"/>
+            <rect x="52" y="18" width="38" height="8" rx="4" fill="#94a3b8"/>
+            <rect x="52" y="38" width="32" height="16" rx="4" fill="#fef08a" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="94" y="40" width="16" height="12" rx="3" fill="#1e293b"/>
+            <circle cx="152" cy="84" r="42" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+            <circle cx="152" cy="84" r="34" fill="#334155"/>
+            <circle cx="152" cy="84" r="24" fill="url(#ixyLens)"/>
+            <circle cx="144" cy="76" r="5" fill="#ffffff" opacity="0.55"/>
+            <text x="52" y="122" font-size="10" font-weight="bold" fill="#334155" font-family="sans-serif">Canon</text>
+            <text x="52" y="131" font-size="7" fill="#475569" font-family="sans-serif">IXY DIGITAL 800 IS</text>
+          </svg>
+        `
       },
       "kitbeez-kf3": {
         id: "kitbeez-kf3",
@@ -266,7 +293,26 @@
           { key: "1d", label: "1 วัน (24 ชม.)", price: 250, hours: 24 },
           { key: "2d", label: "2 วัน", price: 450, hours: 48 },
           { key: "3d", label: "3 วัน", price: 650, hours: 72 }
-        ]
+        ],
+        renderSvg: () => `
+          <svg viewBox="0 0 280 155" class="w-48 sm:w-52 h-auto drop-shadow-md mx-auto">
+            <defs>
+              <linearGradient id="kbBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <rect x="42" y="28" width="196" height="108" rx="18" fill="url(#kbBody)" stroke="#475569" stroke-width="2"/>
+            <rect x="42" y="28" width="196" height="24" rx="10" fill="#e2e8f0"/>
+            <rect x="64" y="19" width="32" height="9" rx="4" fill="#cbd5e1"/>
+            <rect x="58" y="34" width="26" height="12" rx="3" fill="#fde047"/>
+            <circle cx="145" cy="86" r="36" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle cx="145" cy="86" r="27" fill="#1e293b"/>
+            <circle cx="145" cy="86" r="18" fill="#020617"/>
+            <circle cx="139" cy="80" r="4" fill="#38bdf8" opacity="0.7"/>
+            <text x="186" y="44" font-size="9" font-weight="bold" fill="#1e293b" font-family="sans-serif">KiTBEEZ</text>
+          </svg>
+        `
       },
       "canon-a580": {
         id: "canon-a580",
@@ -282,7 +328,28 @@
           { key: "1d", label: "1 วัน (24 ชม.)", price: 290, hours: 24 },
           { key: "2d", label: "2 วัน", price: 540, hours: 48 },
           { key: "3d", label: "3 วัน", price: 780, hours: 72 }
-        ]
+        ],
+        renderSvg: () => `
+          <svg viewBox="0 0 280 155" class="w-48 sm:w-52 h-auto drop-shadow-md mx-auto">
+            <defs>
+              <linearGradient id="a580Body" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f1f5f9"/>
+                <stop offset="60%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+            </defs>
+            <rect x="32" y="25" width="216" height="112" rx="20" fill="url(#a580Body)" stroke="#64748b" stroke-width="2"/>
+            <path d="M32 45 Q58 45 58 82 Q58 120 32 132 Z" fill="#94a3b8" opacity="0.5"/>
+            <rect x="64" y="18" width="34" height="8" rx="4" fill="#94a3b8"/>
+            <rect x="190" y="36" width="34" height="16" rx="4" fill="#fef08a" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="140" cy="84" r="40" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+            <circle cx="140" cy="84" r="31" fill="#1e293b"/>
+            <circle cx="140" cy="84" r="21" fill="#0f172a"/>
+            <circle cx="133" cy="77" r="5" fill="#ffffff" opacity="0.5"/>
+            <text x="184" y="122" font-size="9" font-weight="bold" fill="#334155" font-family="sans-serif">PowerShot</text>
+            <text x="196" y="131" font-size="8" fill="#475569" font-family="sans-serif">A580</text>
+          </svg>
+        `
       }
     };
 
@@ -356,6 +423,11 @@
               <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${cam.badge}</span>
               <span class="text-xs text-slate-400">พร้อมให้เช่า</span>
             </div>
+
+            <div class="my-3 py-3 px-2 rounded-2xl bg-gradient-to-b from-indigo-50/70 to-slate-50/80 border border-slate-100 flex items-center justify-center">
+              ${cam.renderSvg ? cam.renderSvg() : ""}
+            </div>
+
             <h3 class="text-lg font-bold text-slate-900">${cam.name}</h3>
             <p class="text-xs text-slate-500 mt-0.5">${cam.subtitle}</p>
 
