@@ -1,211 +1,3 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ploypix.digital · เช่ากล้องดิจิตอลเรียลไทม์</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Prompt', sans-serif;
-      background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 45%, #eef2ff 100%);
-      color: #0f172a;
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-    }
-    .badge-pulse {
-      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-    @keyframes pulse-ring {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-  </style>
-</head>
-<body class="min-h-screen pb-16">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-indigo-200">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-            <circle cx="12" cy="13" r="3"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-            Ploypix.digital <span class="text-indigo-600">· เช่ากล้องดิจิตอลเรียลไทม์</span>
-          </h1>
-          <p class="text-xs text-slate-500">ร้าน Ploypix.digital · ระบบจองและอัปเดตสถานะสดแบบ Realtime</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="connectionStatus" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
-          <span class="w-2 h-2 rounded-full bg-amber-500 badge-pulse"></span>
-          กำลังเชื่อมต่อ Firestore...
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-white">
-          คิวเช่าทั้งหมด: <strong id="totalBookingsCount">0</strong>
-        </span>
-        <button onclick="openBookingModal()" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-          + จองกล้องเลย
-        </button>
-        <button id="adminToggleBtn" onclick="toggleAdminMode()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
-          แอดมิน
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
-    <!-- Connection Error Banner -->
-    <div id="errorBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="font-semibold" id="errorTitle">⚠️ แจ้งเตือนการเชื่อมต่อฐานข้อมูล</p>
-          <p class="text-xs text-amber-800 mt-0.5" id="errorMessage"></p>
-        </div>
-        <button onclick="initFirebase()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-900 font-medium text-xs border border-amber-300 shadow-sm transition">
-          ลองเชื่อมต่อใหม่
-        </button>
-      </div>
-    </div>
-
-    <!-- Hero Card -->
-    <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-sm">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-3">
-        <span>✦ PLOYPIX.DIGITAL · STAR DIGICAM RENTAL · อัปเดตทุกการจองทันที</span>
-      </div>
-      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
-        เลือกกล้องและแพ็กเกจเวลาเช่ากับ <span class="text-indigo-600">Ploypix.digital แบบเรียลไทม์</span>
-      </h2>
-      <p class="text-sm text-slate-600 mt-2 max-w-2xl">
-        รองรับการเช่าทั้งแบบรายชั่วโมง (3 / 5 / 8 ชั่วโมง) และรายวัน (1 / 2 / 3 วัน) กดเลือกแพ็กเกจที่ต้องการได้ทันที ระบบจะคำนวณเวลารับ-คืนและซิงก์ข้อมูลสดทุกหน้าจอ
-      </p>
-
-      <!-- Filter Pills -->
-      <div class="mt-5 flex flex-wrap items-center gap-2">
-        <span class="text-xs font-medium text-slate-500 mr-1">กรองรุ่นกล้อง:</span>
-        <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition">
-          ทั้งหมด (3 รุ่น)
-        </button>
-        <button onclick="setFilter('canon-ixy-800is')" data-filter="canon-ixy-800is" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-          Canon IXY 800is
-        </button>
-        <button onclick="setFilter('kitbeez-kf3')" data-filter="kitbeez-kf3" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-          KiTBEEZ KF-3
-        </button>
-        <button onclick="setFilter('canon-a580')" data-filter="canon-a580" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-          Canon PowerShot A580
-        </button>
-      </div>
-    </section>
-
-    <!-- Camera Catalog -->
-    <section id="cameraGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></section>
-
-    <!-- Realtime Queue Section -->
-    <section class="glass-card rounded-3xl p-6 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <h3 class="text-lg font-bold text-slate-900">ตารางคิวเช่ากล้องเรียลไทม์</h3>
-          <p class="text-xs text-slate-500">ตรวจสอบช่วงเวลาที่ถูกจองแล้วเพื่อหลีกเลี่ยงคิวซ้ำ</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <input type="date" id="dateFilter" onchange="renderBookings()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700" />
-          <button onclick="document.getElementById('dateFilter').value=''; renderBookings();" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 hover:bg-slate-100 text-slate-600">
-            ดูทุกวัน
-          </button>
-        </div>
-      </div>
-
-      <div id="bookingsList" class="space-y-3">
-        <div class="text-center py-8 text-sm text-slate-400">กำลังโหลดรายการจอง...</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Booking Modal -->
-  <div id="bookingModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="text-lg font-bold text-slate-900">จองคิวเช่ากล้อง Ploypix.digital</h3>
-        <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
-      </div>
-
-      <form id="bookingForm" onsubmit="submitBooking(event)" class="mt-4 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกรุ่นกล้อง</label>
-          <select id="cameraSelect" onchange="updatePackageOptions(); calculateSummary();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none"></select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกแพ็กเกจเวลาเช่า</label>
-          <select id="packageSelect" onchange="calculateSummary()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none"></select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่รับกล้อง</label>
-            <input type="date" id="pickupDate" required onchange="calculateSummary()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">เวลารับกล้อง</label>
-            <input type="time" id="pickupTime" value="10:00" required onchange="calculateSummary()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
-          </div>
-        </div>
-
-        <div id="batteryOptionBox" class="hidden p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80">
-          <label class="flex items-center justify-between cursor-pointer">
-            <span class="text-xs font-medium text-amber-900">เพิ่มถ่านอัลคาไลน์สำรอง (+80 บาท/คู่)</span>
-            <input type="number" id="extraBatteries" min="0" max="5" value="0" onchange="calculateSummary()" class="w-16 px-2 py-1 rounded-lg border border-amber-300 text-center text-sm bg-white" />
-          </label>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อเล่น / ชื่อผู้จอง</label>
-            <input type="text" id="customerName" required placeholder="เช่น น้องพลอย" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทร / LINE / IG</label>
-            <input type="text" id="customerContact" required placeholder="เช่น @ploypix" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">จุดนัดรับ / วิธีรับกล้อง</label>
-          <input type="text" id="pickupLocation" required placeholder="เช่น นัดรับหน้าร้าน / ส่งแมส" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
-        </div>
-
-        <!-- Summary Box -->
-        <div class="rounded-2xl bg-indigo-50/80 border border-indigo-100 p-4 space-y-1.5 text-xs">
-          <div class="flex justify-between text-slate-600">
-            <span>กำหนดคืนกล้องโดยประมาณ:</span>
-            <strong id="returnSummary" class="text-slate-900">-</strong>
-          </div>
-          <div class="flex justify-between text-sm font-bold text-indigo-700 pt-1 border-t border-indigo-200/60">
-            <span>ยอดชำระค่าเช่ารวม:</span>
-            <span id="priceSummary">0 บาท</span>
-          </div>
-        </div>
-
-        <button type="submit" id="submitBtn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition">
-          ยืนยันจองคิวเช่ากล้อง
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Firebase Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -223,7 +15,6 @@
     const ADMIN_PIN = "1234";
     const BATTERY_PAIR_PRICE = 80;
 
-    // Firebase configuration for Ploypix.digital (ploypix-b5742)
     const firebaseConfig = {
       apiKey: "AIzaSyAJuT2LHG3NVPKjpeuy8QbkUf7Ynk6nX00",
       authDomain: "ploypix-b5742.firebaseapp.com",
@@ -232,6 +23,12 @@
       messagingSenderId: "531663207890",
       appId: "1:531663207890:web:c29098619a2afe1b8b5c0b",
       measurementId: "G-XB75CEV5GT"
+    };
+
+    const CAMERA_SVGS = {
+      "canon-ixy-800is": '<svg viewBox="0 0 280 150" width="180" height="96" style="display:block;margin:0 auto;"><rect x="36" y="24" width="208" height="108" rx="20" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/><rect x="54" y="17" width="36" height="8" rx="4" fill="#94a3b8"/><rect x="54" y="36" width="30" height="15" rx="4" fill="#fef08a" stroke="#94a3b8" stroke-width="1.5"/><rect x="92" y="38" width="16" height="11" rx="3" fill="#1e293b"/><circle cx="152" cy="82" r="39" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/><circle cx="152" cy="82" r="30" fill="#334155"/><circle cx="152" cy="82" r="20" fill="#0f172a"/><circle cx="145" cy="75" r="4.5" fill="#38bdf8" opacity="0.65"/><text x="54" y="118" font-size="10" font-weight="bold" fill="#334155">Canon</text><text x="54" y="127" font-size="7" fill="#475569">IXY DIGITAL 800 IS</text></svg>',
+      "kitbeez-kf3": '<svg viewBox="0 0 280 150" width="180" height="96" style="display:block;margin:0 auto;"><rect x="42" y="26" width="196" height="106" rx="18" fill="#1e293b" stroke="#475569" stroke-width="2.5"/><rect x="42" y="26" width="196" height="24" rx="10" fill="#e2e8f0"/><rect x="66" y="17" width="32" height="9" rx="4" fill="#cbd5e1"/><rect x="58" y="32" width="26" height="12" rx="3" fill="#fde047"/><circle cx="145" cy="84" r="35" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/><circle cx="145" cy="84" r="26" fill="#0f172a"/><circle cx="145" cy="84" r="16" fill="#020617"/><circle cx="139" cy="78" r="4" fill="#38bdf8" opacity="0.75"/><text x="184" y="42" font-size="9" font-weight="bold" fill="#1e293b">KiTBEEZ</text></svg>',
+      "canon-a580": '<svg viewBox="0 0 280 150" width="180" height="96" style="display:block;margin:0 auto;"><rect x="34" y="24" width="212" height="108" rx="20" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/><rect x="66" y="16" width="34" height="8" rx="4" fill="#94a3b8"/><rect x="188" y="34" width="34" height="16" rx="4" fill="#fef08a" stroke="#64748b" stroke-width="1.5"/><circle cx="140" cy="82" r="38" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><circle cx="140" cy="82" r="29" fill="#1e293b"/><circle cx="140" cy="82" r="19" fill="#0f172a"/><circle cx="133" cy="75" r="4.5" fill="#ffffff" opacity="0.55"/><text x="182" y="118" font-size="9" font-weight="bold" fill="#334155">PowerShot</text><text x="195" y="127" font-size="8" fill="#475569">A580</text></svg>'
     };
 
     const CAMERAS = {
@@ -284,53 +81,6 @@
         ]
       }
     };
-
-    function getCameraArtwork(cameraId) {
-      if (cameraId === "kitbeez-kf3") {
-        return `
-          <svg viewBox="0 0 280 150" class="w-44 h-28 mx-auto drop-shadow">
-            <rect x="42" y="26" width="196" height="106" rx="18" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>
-            <rect x="42" y="26" width="196" height="24" rx="10" fill="#e2e8f0"/>
-            <rect x="66" y="17" width="32" height="9" rx="4" fill="#cbd5e1"/>
-            <rect x="58" y="32" width="26" height="12" rx="3" fill="#fde047"/>
-            <circle cx="145" cy="84" r="35" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/>
-            <circle cx="145" cy="84" r="26" fill="#0f172a"/>
-            <circle cx="145" cy="84" r="16" fill="#020617"/>
-            <circle cx="139" cy="78" r="4" fill="#38bdf8" opacity="0.75"/>
-            <text x="184" y="42" font-size="9" font-weight="bold" fill="#1e293b" font-family="sans-serif">KiTBEEZ</text>
-          </svg>
-        `;
-      }
-      if (cameraId === "canon-a580") {
-        return `
-          <svg viewBox="0 0 280 150" class="w-44 h-28 mx-auto drop-shadow">
-            <rect x="34" y="24" width="212" height="108" rx="20" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/>
-            <rect x="66" y="16" width="34" height="8" rx="4" fill="#94a3b8"/>
-            <rect x="188" y="34" width="34" height="16" rx="4" fill="#fef08a" stroke="#64748b" stroke-width="1.5"/>
-            <circle cx="140" cy="82" r="38" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
-            <circle cx="140" cy="82" r="29" fill="#1e293b"/>
-            <circle cx="140" cy="82" r="19" fill="#0f172a"/>
-            <circle cx="133" cy="75" r="4.5" fill="#ffffff" opacity="0.55"/>
-            <text x="182" y="118" font-size="9" font-weight="bold" fill="#334155" font-family="sans-serif">PowerShot</text>
-            <text x="195" y="127" font-size="8" fill="#475569" font-family="sans-serif">A580</text>
-          </svg>
-        `;
-      }
-      return `
-        <svg viewBox="0 0 280 150" class="w-44 h-28 mx-auto drop-shadow">
-          <rect x="36" y="24" width="208" height="108" rx="20" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
-          <rect x="54" y="17" width="36" height="8" rx="4" fill="#94a3b8"/>
-          <rect x="54" y="36" width="30" height="15" rx="4" fill="#fef08a" stroke="#94a3b8" stroke-width="1.5"/>
-          <rect x="92" y="38" width="16" height="11" rx="3" fill="#1e293b"/>
-          <circle cx="152" cy="82" r="39" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
-          <circle cx="152" cy="82" r="30" fill="#334155"/>
-          <circle cx="152" cy="82" r="20" fill="#0f172a"/>
-          <circle cx="145" cy="75" r="4.5" fill="#38bdf8" opacity="0.65"/>
-          <text x="54" y="118" font-size="10" font-weight="bold" fill="#334155" font-family="sans-serif">Canon</text>
-          <text x="54" y="127" font-size="7" fill="#475569" font-family="sans-serif">IXY DIGITAL 800 IS</text>
-        </svg>
-      `;
-    }
 
     let db = null;
     let unsubscribeBookings = null;
@@ -402,8 +152,8 @@
               <span class="text-xs text-slate-400">พร้อมให้เช่า</span>
             </div>
 
-            <div class="my-3 py-3 px-2 rounded-2xl bg-gradient-to-b from-indigo-50/80 to-slate-100/70 border border-slate-200/70 flex items-center justify-center">
-              ${getCameraArtwork(cam.id)}
+            <div style="margin:12px 0;padding:12px 8px;border-radius:16px;background:#eef2ff;border:1px solid #e2e8f0;min-height:112px;display:flex;align-items:center;justify-content:center;">
+              ${CAMERA_SVGS[cam.id] || ""}
             </div>
 
             <h3 class="text-lg font-bold text-slate-900">${cam.name}</h3>
@@ -645,5 +395,3 @@
     renderCameras();
     initFirebase();
   </script>
-</body>
-</html>
