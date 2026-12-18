@@ -89,7 +89,7 @@
         <p class="text-xs text-slate-500">คลิกที่รุ่นกล้องหรือแพ็กเกจเพื่ออัปเดตคิวว่างในปฏิทิน</p>
       </div>
 
-      <div id="cameraGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div id="cameraGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
     <!-- Step 2: Interactive Calendar & Booking Form -->
@@ -242,6 +242,7 @@
             <option value="canon-ixy-800is">Canon IXY 800is</option>
             <option value="kitbeez-kf3">KiTBEEZ KF-3</option>
             <option value="canon-a580">Canon PowerShot A580</option>
+            <option value="samsung-es65">Samsung ES65</option>
           </select>
           <input type="date" id="dateFilter" onchange="renderBookings()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700" />
           <button type="button" onclick="document.getElementById('dateFilter').value=''; document.getElementById('queueCameraFilter').value='all'; renderBookings();" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 hover:bg-slate-100 text-slate-600">
@@ -296,6 +297,32 @@
     </div>
   </div>
 
+  <!-- Admin Login Modal (replaces prompt) -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900">เข้าสู่ระบบแอดมิน</h3>
+        <button onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
+      </div>
+      <form onsubmit="submitAdminLogin(event)" class="mt-4 space-y-3">
+        <label class="block text-xs font-semibold text-slate-700">กรอกรหัส PIN แอดมิน</label>
+        <input type="password" id="adminLoginPinInput" required placeholder="รหัส PIN (ค่าเริ่มต้น 1234)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">เข้าสู่ระบบ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Message / Confirm Modal (replaces alert/confirm) -->
+  <div id="msgModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+      <p id="msgModalText" class="text-sm font-medium text-slate-800 mb-5"></p>
+      <div id="msgModalActions" class="flex items-center justify-center gap-2"></div>
+    </div>
+  </div>
+
   <!-- Firebase Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -315,7 +342,7 @@
     const DEFAULT_PIN = "1234";
     const BATTERY_PAIR_PRICE = 80;
 
-    // Latest Firebase configuration for Ploypix.digital (ploypix-b5742)
+    // Firebase configuration for Ploypix.digital (ploypix-b5742)
     const firebaseConfig = {
       apiKey: "AIzaSyAJuT2LHG3NVPKjpeuy8QbkUf7Ynk6nX00",
       authDomain: "ploypix-b5742.firebaseapp.com",
@@ -336,11 +363,11 @@
         batteryNote: "*เช่ารายชั่วโมง (3 / 5 / 8 ชม.) และรายวัน (1 / 2 / 3 วัน) พร้อมใช้งาน",
         packages: [
           { key: "3h", label: "3 hour", price: 119, hours: 3 },
-          { key: "5h", label: "5 hour", price: 169, hours: 5 },
-          { key: "8h", label: "8 hour", price: 199, hours: 8 },
-          { key: "1d", label: "1 day", price: 250, hours: 24 },
-          { key: "2d", label: "2 day", price: 400, hours: 48 },
-          { key: "3d", label: "3 day", price: 600, hours: 72 }
+          { key: "5h", label: "5 hour", price: 159, hours: 5 },
+          { key: "8h", label: "8 hour", price: 189, hours: 8 },
+          { key: "1d", label: "1 day", price: 249, hours: 24 },
+          { key: "2d", label: "2 day", price: 399, hours: 48 },
+          { key: "3d", label: "3 day", price: 499, hours: 72 }
         ]
       },
       "kitbeez-kf3": {
@@ -353,10 +380,10 @@
         packages: [
           { key: "3h", label: "3 hour", price: 59, hours: 3 },
           { key: "5h", label: "5 hour", price: 89, hours: 5 },
-          { key: "8h", label: "8 hour", price: 119, hours: 8 },
-          { key: "1d", label: "1 day", price: 150, hours: 24 },
-          { key: "2d", label: "2 day", price: 250, hours: 48 },
-          { key: "3d", label: "3 day", price: 350, hours: 72 }
+          { key: "8h", label: "8 hour", price: 109, hours: 8 },
+          { key: "1d", label: "1 day", price: 149, hours: 24 },
+          { key: "2d", label: "2 day", price: 229, hours: 48 },
+          { key: "3d", label: "3 day", price: 299, hours: 72 }
         ]
       },
       "canon-a580": {
@@ -367,12 +394,28 @@
         hasAlkalineOption: true,
         batteryNote: "*ราคานี้ให้ถ่าน พรีเมียมอัลคาไลน์ 1 คู่ ทุกออเดอร์ · ซื้อเพิ่มคู่ละ 80 บาท",
         packages: [
-          { key: "3h", label: "3 hour", price: 159, hours: 3 },
-          { key: "5h", label: "5 hour", price: 189, hours: 5 },
-          { key: "8h", label: "8 hour", price: 239, hours: 8 },
-          { key: "1d", label: "1 day", price: 300, hours: 24 },
-          { key: "2d", label: "2 day", price: 500, hours: 48 },
-          { key: "3d", label: "3 day", price: 700, hours: 72 }
+          { key: "3h", label: "3 hour", price: 99, hours: 3 },
+          { key: "5h", label: "5 hour", price: 139, hours: 5 },
+          { key: "8h", label: "8 hour", price: 179, hours: 8 },
+          { key: "1d", label: "1 day", price: 250, hours: 24 },
+          { key: "2d", label: "2 day", price: 400, hours: 48 },
+          { key: "3d", label: "3 day", price: 550, hours: 72 }
+        ]
+      },
+      "samsung-es65": {
+        id: "samsung-es65",
+        name: "Samsung ES65",
+        subtitle: "Pink Compact Digicam · 5x Optical Zoom",
+        badge: "สีชมพูน่ารัก",
+        hasAlkalineOption: false,
+        batteryNote: "*เช่ารายชั่วโมง (3 / 5 / 8 ชม.) และรายวัน (1 / 2 / 3 วัน) พร้อมใช้งาน",
+        packages: [
+          { key: "3h", label: "3 hour", price: 59, hours: 3 },
+          { key: "5h", label: "5 hour", price: 79, hours: 5 },
+          { key: "8h", label: "8 hour", price: 89, hours: 8 },
+          { key: "1d", label: "1 day", price: 159, hours: 24 },
+          { key: "2d", label: "2 day", price: 239, hours: 48 },
+          { key: "3d", label: "3 day", price: 300, hours: 72 }
         ]
       }
     };
@@ -405,6 +448,20 @@
           <text x="184" y="118" font-size="8" font-weight="700" fill="#374151">8.0 MEGA</text>
         </svg>`;
       }
+      if (cameraId === "samsung-es65") {
+        return `<svg viewBox="0 0 280 145" width="175" height="90" style="display:block;margin:0 auto;">
+          <rect x="40" y="24" width="200" height="102" rx="18" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/>
+          <rect x="44" y="24" width="192" height="14" rx="12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="64" y="15" width="30" height="9" rx="4" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="60" y="44" width="24" height="13" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="146" cy="84" r="34" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/>
+          <circle cx="146" cy="84" r="24" fill="#334155"/>
+          <circle cx="146" cy="84" r="14" fill="#0f172a"/>
+          <circle cx="140" cy="78" r="4" fill="#38bdf8" opacity="0.7"/>
+          <text x="56" y="88" font-size="9.5" font-weight="800" fill="#1e293b">SAMSUNG</text>
+          <text x="188" y="115" font-size="10" font-weight="800" fill="#1e293b">5x</text>
+        </svg>`;
+      }
       return `<svg viewBox="0 0 280 145" width="175" height="90" style="display:block;margin:0 auto;">
         <rect x="38" y="24" width="204" height="104" rx="20" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/>
         <rect x="58" y="16" width="34" height="8" rx="4" fill="#94a3b8"/>
@@ -417,6 +474,31 @@
         <text x="56" y="114" font-size="10" font-weight="700" fill="#334155">Canon</text>
         <text x="56" y="123" font-size="7" fill="#475569">IXUS 800 IS</text>
       </svg>`;
+    }
+
+    // Custom Modal Helpers (no alert/confirm/prompt)
+    function showMessage(text) {
+      const modal = document.getElementById("msgModal");
+      document.getElementById("msgModalText").textContent = text;
+      const actions = document.getElementById("msgModalActions");
+      actions.innerHTML = `<button type="button" onclick="document.getElementById('msgModal').classList.add('hidden')" class="px-5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">ตกลง</button>`;
+      modal.classList.remove("hidden");
+    }
+
+    function showConfirm(text, onConfirm) {
+      const modal = document.getElementById("msgModal");
+      document.getElementById("msgModalText").textContent = text;
+      const actions = document.getElementById("msgModalActions");
+      actions.innerHTML = `
+        <button type="button" id="msgCancelBtn" class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">ยกเลิก</button>
+        <button type="button" id="msgConfirmBtn" class="px-5 py-2 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">ยืนยัน</button>
+      `;
+      document.getElementById("msgCancelBtn").onclick = () => modal.classList.add("hidden");
+      document.getElementById("msgConfirmBtn").onclick = () => {
+        modal.classList.add("hidden");
+        onConfirm();
+      };
+      modal.classList.remove("hidden");
     }
 
     let db = null;
@@ -653,7 +735,7 @@
 
     window.selectDateFromCalendar = function (dateKey, isOccupied) {
       if (isOccupied) {
-        alert("วันนี้มีคิวเช่าของรุ่นนี้แล้ว กรุณาเลือกวันอื่นครับ");
+        showMessage("วันนี้มีคิวเช่าของรุ่นนี้แล้ว กรุณาเลือกวันอื่นครับ");
         return;
       }
       document.getElementById("pickupDate").value = dateKey;
@@ -678,7 +760,7 @@
       const selectedRangeSet = new Set(getSelectedRangeDateKeys());
       const todayKey = formatDateKey(new Date());
 
-      const firstDayOfWeek = displayDate.getDay(); // 0 = Sun
+      const firstDayOfWeek = displayDate.getDay();
       const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
 
       let html = "";
@@ -813,7 +895,7 @@
     window.submitBooking = async function (e) {
       e.preventDefault();
       if (!db) {
-        alert("ยังไม่ได้เชื่อมต่อ Firestore กรุณารอสักครู่");
+        showMessage("ยังไม่ได้เชื่อมต่อ Firestore กรุณารอสักครู่");
         return;
       }
 
@@ -836,7 +918,7 @@
         const end = new Date(start.getTime() + pkg.hours * 60 * 60 * 1000);
 
         if (hasBookingOverlap(cam.id, start.getTime(), end.getTime())) {
-          alert("ช่วงเวลาที่เลือกมีคิวทับซ้อนกับผู้จองท่านอื่นแล้วครับ");
+          showMessage("ช่วงเวลาที่เลือกมีคิวทับซ้อนกับผู้จองท่านอื่นแล้วครับ");
           return;
         }
 
@@ -864,10 +946,10 @@
         document.getElementById("pickupLocation").value = "";
         document.getElementById("extraBatteries").value = 0;
         calculateSummary();
-        alert("จองคิวเช่ากล้องเรียบร้อยแล้วครับ ระบบอัปเดตปฏิทินและตารางคิวสดให้แล้ว");
+        showMessage("จองคิวเช่ากล้องเรียบร้อยแล้วครับ ระบบอัปเดตปฏิทินและตารางคิวสดให้แล้ว");
       } catch (err) {
         console.error("Add booking error:", err);
-        alert("บันทึกไม่สำเร็จ: " + err.message);
+        showMessage("บันทึกไม่สำเร็จ: " + err.message);
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "ยืนยันจองคิวเช่ากล้อง";
@@ -935,19 +1017,30 @@
         renderBookings();
         return;
       }
-      const pin = prompt("กรอกรหัส PIN แอดมิน:");
+      document.getElementById("adminLoginPinInput").value = "";
+      document.getElementById("adminLoginModal").classList.remove("hidden");
+    };
+
+    window.closeAdminLoginModal = function () {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+    };
+
+    window.submitAdminLogin = function (e) {
+      e.preventDefault();
+      const pin = document.getElementById("adminLoginPinInput").value.trim();
       if (pin === activeAdminPin) {
         isAdmin = true;
+        closeAdminLoginModal();
         updateAdminButtonsUI();
         renderBookings();
-      } else if (pin !== null) {
-        alert("รหัส PIN ไม่ถูกต้อง");
+      } else {
+        showMessage("รหัส PIN ไม่ถูกต้อง");
       }
     };
 
     window.openPinModal = function () {
       if (!isAdmin) {
-        alert("กรุณาเข้าสู่โหมดแอดมินก่อนเปลี่ยนรหัส PIN");
+        showMessage("กรุณาเข้าสู่โหมดแอดมินก่อนเปลี่ยนรหัส PIN");
         return;
       }
       document.getElementById("pinForm").reset();
@@ -961,7 +1054,7 @@
     window.saveNewPin = async function (e) {
       e.preventDefault();
       if (!db || !isAdmin) {
-        alert("ไม่สามารถบันทึกรหัส PIN ได้ในขณะนี้");
+        showMessage("ไม่สามารถบันทึกรหัส PIN ได้ในขณะนี้");
         return;
       }
 
@@ -970,15 +1063,15 @@
       const confirmPin = document.getElementById("confirmPinInput").value.trim();
 
       if (currentPin !== activeAdminPin) {
-        alert("รหัส PIN เดิมไม่ถูกต้อง");
+        showMessage("รหัส PIN เดิมไม่ถูกต้อง");
         return;
       }
       if (newPin.length < 4) {
-        alert("รหัส PIN ใหม่ต้องมีอย่างน้อย 4 ตัวอักษร");
+        showMessage("รหัส PIN ใหม่ต้องมีอย่างน้อย 4 ตัวอักษร");
         return;
       }
       if (newPin !== confirmPin) {
-        alert("รหัส PIN ใหม่กับช่องยืนยันไม่ตรงกัน");
+        showMessage("รหัส PIN ใหม่กับช่องยืนยันไม่ตรงกัน");
         return;
       }
 
@@ -993,24 +1086,25 @@
         }, { merge: true });
 
         activeAdminPin = newPin;
-        alert("เปลี่ยนรหัส PIN แอดมินเรียบร้อยแล้วครับ");
+        showMessage("เปลี่ยนรหัส PIN แอดมินเรียบร้อยแล้วครับ");
         closePinModal();
       } catch (err) {
         console.error("Save PIN error:", err);
-        alert("บันทึกรหัส PIN ไม่สำเร็จ: " + err.message);
+        showMessage("บันทึกรหัส PIN ไม่สำเร็จ: " + err.message);
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = "บันทึกรหัส PIN ใหม่";
       }
     };
 
-    window.deleteBooking = async function (id) {
-      if (!confirm("ยืนยันลบคิวเช่านี้ใช่หรือไม่?")) return;
-      try {
-        await deleteDoc(doc(db, "ploypix_bookings", id));
-      } catch (err) {
-        alert("ลบคิวไม่สำเร็จ: " + err.message);
-      }
+    window.deleteBooking = function (id) {
+      showConfirm("ยืนยันลบคิวเช่านี้ใช่หรือไม่?", async () => {
+        try {
+          await deleteDoc(doc(db, "ploypix_bookings", id));
+        } catch (err) {
+          showMessage("ลบคิวไม่สำเร็จ: " + err.message);
+        }
+      });
     };
 
     // Initial setup
