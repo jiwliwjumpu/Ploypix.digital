@@ -242,6 +242,7 @@
             <option value="canon-ixy-800is">Canon IXY 800is</option>
             <option value="kitbeez-kf3">KiTBEEZ KF-3</option>
             <option value="canon-a580">Canon PowerShot A580</option>
+            <option value="samsung-es65">Samsung ES65</option>
           </select>
           <input type="date" id="dateFilter" onchange="renderBookings()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white text-slate-700" />
           <button type="button" onclick="document.getElementById('dateFilter').value=''; document.getElementById('queueCameraFilter').value='all'; renderBookings();" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 hover:bg-slate-100 text-slate-600">
@@ -375,6 +376,22 @@
           { key: "3d", label: "3 day", price: 700, hours: 72 }
         ]
       }
+    },
+    "samsung-es65": {
+      id: "samsung-es65",
+      name: "Samsung ES65",
+      subtitle: "Pink Compact Digicam · 5x Optical Zoom",
+      badge: "สีชมพูน่ารัก",
+      hasAlkalineOption: false,
+      batteryNote: "*เช่ารายชั่วโมง (3 / 5 / 8 ชม.) และรายวัน (1 / 2 / 3 วัน) พร้อมใช้งาน",
+      packages: [
+        { key: "3h", label: "3 hour", price: 59, hours: 3 },
+        { key: "5h", label: "5 hour", price: 79, hours: 5 },
+        { key: "8h", label: "8 hour", price: 89, hours: 8 },
+        { key: "1d", label: "1 day", price: 159, hours: 24 },
+        { key: "2d", label: "2 day", price: 239, hours: 48 },
+        { key: "3d", label: "3 day", price: 300, hours: 72 }
+      ]
     };
 
     function getCameraSvg(cameraId) {
@@ -405,6 +422,20 @@
           <text x="184" y="118" font-size="8" font-weight="700" fill="#374151">8.0 MEGA</text>
         </svg>`;
       }
+          if (cameraId === "samsung-es65") {
+      return `<svg viewBox="0 0 280 145" width="175" height="90" style="display:block;margin:0 auto;">
+        <rect x="40" y="24" width="200" height="102" rx="18" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/>
+        <rect x="44" y="24" width="192" height="14" rx="12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="64" y="15" width="30" height="9" rx="4" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="60" y="44" width="24" height="13" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+        <circle cx="146" cy="84" r="34" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="146" cy="84" r="24" fill="#334155"/>
+        <circle cx="146" cy="84" r="14" fill="#0f172a"/>
+        <circle cx="140" cy="78" r="4" fill="#38bdf8" opacity="0.7"/>
+        <text x="56" y="88" font-size="9.5" font-weight="800" fill="#1e293b">SAMSUNG</text>
+        <text x="188" y="115" font-size="10" font-weight="800" fill="#1e293b">5x</text>
+      </svg>`;
+    }
       return `<svg viewBox="0 0 280 145" width="175" height="90" style="display:block;margin:0 auto;">
         <rect x="38" y="24" width="204" height="104" rx="20" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/>
         <rect x="58" y="16" width="34" height="8" rx="4" fill="#94a3b8"/>
